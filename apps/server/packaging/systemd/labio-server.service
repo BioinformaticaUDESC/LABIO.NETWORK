@@ -1,0 +1,23 @@
+[Unit]
+Description=lAbio Server distributed bioinformatics node
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=labio
+Group=labio
+Environment="PATH=/opt/labio/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+ExecStart=/usr/local/bin/labio-server --config /etc/labio-server/config.json
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/labio-server /opt/labio/cache /opt/labio/containers /opt/labio/databases -/mnt -/media -/srv
+CapabilityBoundingSet=
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

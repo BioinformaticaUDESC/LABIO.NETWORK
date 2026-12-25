@@ -1,0 +1,17 @@
+{
+  "server_name": "lAbio Server DEV",
+  "api_base_url": "http://127.0.0.1:9090",
+  "register_url": "http://127.0.0.1:9090/dev/register",
+  "listen_address": "127.0.0.1:8787",
+  "data_dir": "/tmp/labio-server-dev",
+  "tools_manifest": "configs/tools.json",
+  "container_dir": "/tmp/labio-server-dev/containers",
+  "database_dir": "/tmp/labio-server-dev/databases",
+  "mode": "personal",
+  "accept_personal_jobs": true,
+  "personal_credits_enabled": true,
+  "heartbeat_seconds": 10,
+  "trusted_object_storage_origins": [
+    "http://127.0.0.1:9090"
+  ]
+}

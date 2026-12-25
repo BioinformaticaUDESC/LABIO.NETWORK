@@ -1,0 +1,1084 @@
+{
+  "version": 2,
+  "tools": [
+    {
+      "id": "fastp",
+      "name": "fastp",
+      "executables": [
+        "fastp"
+      ],
+      "category": "quality-control",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "fastp",
+        "image": "docker://quay.io/biocontainers/fastp:1.3.6--h43da1c4_0",
+        "version": "1.3.6-h43da1c4_0"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "fastqc",
+      "name": "FastQC",
+      "executables": [
+        "fastqc"
+      ],
+      "category": "quality-control",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "fastqc"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "multiqc",
+      "name": "MultiQC",
+      "executables": [
+        "multiqc"
+      ],
+      "category": "quality-control",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "multiqc"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "cutadapt",
+      "name": "Cutadapt",
+      "executables": [
+        "cutadapt"
+      ],
+      "category": "quality-control",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "cutadapt"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "trimmomatic",
+      "name": "Trimmomatic",
+      "executables": [
+        "trimmomatic"
+      ],
+      "category": "quality-control",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "trimmomatic"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "seqkit",
+      "name": "SeqKit",
+      "executables": [
+        "seqkit"
+      ],
+      "category": "sequence-utils",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "seqkit"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "seqtk",
+      "name": "seqtk",
+      "executables": [
+        "seqtk"
+      ],
+      "category": "sequence-utils",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "seqtk"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "blast",
+      "name": "NCBI BLAST+",
+      "executables": [
+        "blastn",
+        "blastp"
+      ],
+      "category": "search-alignment",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "blast"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "diamond",
+      "name": "DIAMOND",
+      "executables": [
+        "diamond"
+      ],
+      "category": "search-alignment",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "diamond"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "mmseqs2",
+      "name": "MMseqs2",
+      "executables": [
+        "mmseqs"
+      ],
+      "category": "search-alignment",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "mmseqs2"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "bwa-mem2",
+      "name": "BWA-MEM2",
+      "executables": [
+        "bwa-mem2"
+      ],
+      "category": "read-mapping",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "bwa-mem2"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "bowtie2",
+      "name": "Bowtie2",
+      "executables": [
+        "bowtie2"
+      ],
+      "category": "read-mapping",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "bowtie2"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "minimap2",
+      "name": "minimap2",
+      "executables": [
+        "minimap2"
+      ],
+      "category": "read-mapping",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "minimap2"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "spades",
+      "name": "SPAdes",
+      "executables": [
+        "spades.py",
+        "spades"
+      ],
+      "category": "assembly",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "spades"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "megahit",
+      "name": "MEGAHIT",
+      "executables": [
+        "megahit"
+      ],
+      "category": "assembly",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "megahit"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "flye",
+      "name": "Flye",
+      "executables": [
+        "flye"
+      ],
+      "category": "assembly",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "flye"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "unicycler",
+      "name": "Unicycler",
+      "executables": [
+        "unicycler"
+      ],
+      "category": "assembly",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "unicycler"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "quast",
+      "name": "QUAST",
+      "executables": [
+        "quast.py",
+        "quast"
+      ],
+      "category": "assembly-qc",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "quast"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "samtools",
+      "name": "SAMtools",
+      "executables": [
+        "samtools"
+      ],
+      "category": "genome-toolkit",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "samtools"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "bcftools",
+      "name": "BCFtools",
+      "executables": [
+        "bcftools"
+      ],
+      "category": "genome-toolkit",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "bcftools"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "bedtools",
+      "name": "BEDTools",
+      "executables": [
+        "bedtools"
+      ],
+      "category": "genome-toolkit",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "bedtools"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "vcftools",
+      "name": "VCFtools",
+      "executables": [
+        "vcftools"
+      ],
+      "category": "genome-toolkit",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "vcftools"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "freebayes",
+      "name": "FreeBayes",
+      "executables": [
+        "freebayes"
+      ],
+      "category": "variant-calling",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "freebayes"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "snpeff",
+      "name": "SnpEff",
+      "executables": [
+        "snpEff"
+      ],
+      "category": "variant-annotation",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "snpeff"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "prokka",
+      "name": "Prokka",
+      "executables": [
+        "prokka"
+      ],
+      "category": "annotation",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "prokka"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "bakta",
+      "name": "Bakta",
+      "executables": [
+        "bakta"
+      ],
+      "category": "annotation",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "bakta"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "prodigal",
+      "name": "Prodigal",
+      "executables": [
+        "prodigal"
+      ],
+      "category": "annotation",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "prodigal"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "barrnap",
+      "name": "Barrnap",
+      "executables": [
+        "barrnap"
+      ],
+      "category": "annotation",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "barrnap"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "hmmer",
+      "name": "HMMER",
+      "executables": [
+        "hmmsearch",
+        "hmmscan"
+      ],
+      "category": "annotation-search",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "hmmer"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "kraken2",
+      "name": "Kraken2",
+      "executables": [
+        "kraken2"
+      ],
+      "category": "metagenomics",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "kraken2"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "bracken",
+      "name": "Bracken",
+      "executables": [
+        "bracken"
+      ],
+      "category": "metagenomics",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "bracken"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "sourmash",
+      "name": "sourmash",
+      "executables": [
+        "sourmash"
+      ],
+      "category": "metagenomics",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "sourmash"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "mash",
+      "name": "Mash",
+      "executables": [
+        "mash"
+      ],
+      "category": "metagenomics",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "mash"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "vsearch",
+      "name": "VSEARCH",
+      "executables": [
+        "vsearch"
+      ],
+      "category": "metagenomics",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "vsearch"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "kaiju",
+      "name": "Kaiju",
+      "executables": [
+        "kaiju"
+      ],
+      "category": "metagenomics",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "kaiju"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "mafft",
+      "name": "MAFFT",
+      "executables": [
+        "mafft"
+      ],
+      "category": "phylogeny",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "mafft"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "muscle",
+      "name": "MUSCLE",
+      "executables": [
+        "muscle"
+      ],
+      "category": "phylogeny",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "muscle"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "iqtree",
+      "name": "IQ-TREE 2",
+      "executables": [
+        "iqtree2",
+        "iqtree"
+      ],
+      "category": "phylogeny",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "iqtree"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "hyphy",
+      "name": "HyPhy",
+      "executables": [
+        "hyphy"
+      ],
+      "category": "evolution",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "hyphy"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "fasttree",
+      "name": "FastTree",
+      "executables": [
+        "FastTree",
+        "fasttree"
+      ],
+      "category": "phylogeny",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "fasttree"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "star",
+      "name": "STAR",
+      "executables": [
+        "STAR"
+      ],
+      "category": "rnaseq",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "star"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "hisat2",
+      "name": "HISAT2",
+      "executables": [
+        "hisat2"
+      ],
+      "category": "rnaseq",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "hisat2"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "salmon",
+      "name": "Salmon",
+      "executables": [
+        "salmon"
+      ],
+      "category": "rnaseq",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "salmon"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "kallisto",
+      "name": "kallisto",
+      "executables": [
+        "kallisto"
+      ],
+      "category": "rnaseq",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "kallisto"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "subread",
+      "name": "Subread / featureCounts",
+      "executables": [
+        "featureCounts"
+      ],
+      "category": "rnaseq",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "subread"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "autodock",
+      "name": "AutoDock4",
+      "executables": [
+        "autodock4"
+      ],
+      "category": "docking",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "autodock"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "vina",
+      "name": "AutoDock Vina",
+      "executables": [
+        "vina"
+      ],
+      "category": "docking",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "vina"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "gnina",
+      "name": "GNINA",
+      "executables": [
+        "gnina"
+      ],
+      "category": "docking-ai",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "upstream",
+        "package": "gnina"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": true,
+        "rocm": false
+      }
+    },
+    {
+      "id": "openbabel",
+      "name": "Open Babel",
+      "executables": [
+        "obabel"
+      ],
+      "category": "cheminformatics",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "openbabel"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "rdkit",
+      "name": "RDKit",
+      "probe": [
+        "python3",
+        "-c",
+        "import rdkit"
+      ],
+      "category": "cheminformatics",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "rdkit"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "gromacs",
+      "name": "GROMACS",
+      "executables": [
+        "gmx",
+        "gmx_mpi"
+      ],
+      "category": "molecular-dynamics",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "gromacs"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": true,
+        "rocm": true
+      }
+    },
+    {
+      "id": "plumed",
+      "name": "PLUMED",
+      "executables": [
+        "plumed"
+      ],
+      "category": "molecular-dynamics",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "plumed"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "biopython",
+      "name": "Biopython",
+      "probe": [
+        "python3",
+        "-c",
+        "import Bio"
+      ],
+      "category": "programming",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "biopython"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "nextflow",
+      "name": "Nextflow",
+      "executables": [
+        "nextflow"
+      ],
+      "category": "workflow",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "upstream",
+        "package": "nextflow"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "snakemake",
+      "name": "Snakemake",
+      "executables": [
+        "snakemake"
+      ],
+      "category": "workflow",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "biocontainers",
+        "package": "snakemake-minimal"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": false,
+        "rocm": false
+      }
+    },
+    {
+      "id": "labio-ai",
+      "name": "lAbio AI Inference",
+      "probe": [
+        "python3",
+        "-c",
+        "import torch, onnxruntime"
+      ],
+      "category": "ai-inference",
+      "enabled": true,
+      "open_source": true,
+      "container": {
+        "provider": "labio",
+        "package": "labio-ai-inference"
+      },
+      "accelerators": {
+        "cpu": true,
+        "cuda": true,
+        "rocm": true
+      }
+    }
+  ]
+}
