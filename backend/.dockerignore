@@ -1,0 +1,11 @@
+.env
+.env.*
+.jwt_secret
+.git
+__pycache__
+*.pyc
+*.bak
+*.log
+logs
+backend.log
+docker-compose.yml

@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+psycopg[binary]
+psycopg_pool
+google-auth
+requests
+redis
+pydantic
+python-dotenv
+PyJWT
+pwdlib[argon2]
+cryptography
+pypdf==5.9.0
