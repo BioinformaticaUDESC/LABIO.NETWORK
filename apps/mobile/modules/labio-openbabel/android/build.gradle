@@ -1,0 +1,39 @@
+apply plugin: 'com.android.library'
+
+group = 'expo.modules.labioopenbabel'
+version = ''
+
+def expoModulesCorePlugin = new File(
+  project(":expo-modules-core").projectDir.absolutePath,
+  "ExpoModulesCorePlugin.gradle"
+)
+
+apply from: expoModulesCorePlugin
+applyKotlinExpoModulesCorePlugin()
+useCoreDependencies()
+useExpoPublishing()
+
+android {
+  namespace "expo.modules.labioopenbabel"
+
+  compileSdkVersion rootProject.ext.compileSdkVersion
+
+  defaultConfig {
+    minSdkVersion rootProject.ext.minSdkVersion
+    targetSdkVersion rootProject.ext.targetSdkVersion
+    versionCode 1
+    versionName ""
+    ndk { abiFilters "arm64-v8a" }
+  }
+
+  sourceSets {
+    main { jniLibs.srcDirs = ["src/main/jniLibs"] }
+  }
+
+  packagingOptions {
+    doNotStrip "**/libobabel_exec.so"
+    doNotStrip "**/libopenbabel.so"
+  }
+
+  lintOptions { abortOnError false }
+}

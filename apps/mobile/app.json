@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "LABIO-Mobile",
+    "slug": "LABIO-Mobile",
+    "version": "1.0.15",
+    "orientation": "portrait",
+    "icon": "./assets/images/labio-mobile-icon-v3.png",
+    "scheme": "labiomobile",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/images/labio-mobile-foreground-v3.png",
+        "monochromeImage": "./assets/images/labio-mobile-monochrome-v3.png"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false,
+      "package": "com.skline.LABIOMobile",
+      "versionCode": 16
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff",
+          "dark": {
+            "backgroundColor": "#ffffff"
+          }
+        }
+      ],
+      "@react-native-google-signin/google-signin",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Permita que o LABIO Mobile acesse suas fotos para escolher a imagem do perfil."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

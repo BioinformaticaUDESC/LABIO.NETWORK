@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android", "web"],
+  "apple": {
+    "modules": ["LabioDockingModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.labiodocking.LabioDockingModule"]
+  }
+}

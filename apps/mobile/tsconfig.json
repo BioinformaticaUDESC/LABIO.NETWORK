@@ -1,0 +1,36 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "modules/labio-fastp/vendor/**/build-*",
+    "modules/labio-fastp/vendor/**/CMakeFiles/**",
+    "modules/labio-blast/build-android-arm64-api24/**",
+    "modules/labio-blast/build-host-datatool-x86_64/**",
+    "modules/labio-blast/vendor/**",
+    "modules/labio-mmseqs/build-android-arm64-api24*/**",
+    "modules/labio-mmseqs/vendor/**",
+    "modules/labio-openbabel/build-android-arm64/**",
+    "modules/labio-openbabel/vendor/**"
+    ,"modules/labio-gromacs/build-android-arm64/**",
+    "modules/labio-spades/build-android-arm64-bzip/**",
+    "modules/labio-spades/vendor/**",
+    "modules/labio-hyphy/build-android-arm64/**",
+    "modules/labio-hyphy/vendor/**",
+    "modules/labio-clustalo/build-android-arm64/**",
+    "modules/labio-clustalo/vendor/**"
+  ]
+}

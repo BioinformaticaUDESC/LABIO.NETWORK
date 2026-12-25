@@ -1,0 +1,5 @@
+REMARK  LABIO rigid fragment for native AutoDock Vina health checks
+ROOT
+ATOM      1  C1  LIG A   1      15.190  53.903  16.917  1.00  0.00     0.000 C
+ENDROOT
+TORSDOF 0

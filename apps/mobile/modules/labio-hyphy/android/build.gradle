@@ -1,0 +1,41 @@
+apply plugin: 'com.android.library'
+
+group = 'expo.modules.labiohyphy'
+version = ''
+
+def expoModulesCorePlugin = new File(
+  project(":expo-modules-core").projectDir.absolutePath,
+  "ExpoModulesCorePlugin.gradle"
+)
+
+apply from: expoModulesCorePlugin
+applyKotlinExpoModulesCorePlugin()
+useCoreDependencies()
+useExpoPublishing()
+
+android {
+  namespace "expo.modules.labiohyphy"
+  compileSdkVersion rootProject.ext.compileSdkVersion
+
+  defaultConfig {
+    minSdkVersion rootProject.ext.minSdkVersion
+    targetSdkVersion rootProject.ext.targetSdkVersion
+    versionCode 1
+    versionName ""
+    ndk { abiFilters "arm64-v8a" }
+  }
+
+  sourceSets {
+    main {
+      jniLibs.srcDirs = ["src/main/jniLibs"]
+      assets.srcDirs = ["src/main/assets"]
+    }
+  }
+
+  packagingOptions {
+    doNotStrip "**/libhyphy_exec.so"
+    doNotStrip "**/libomp.so"
+  }
+
+  lintOptions { abortOnError false }
+}
