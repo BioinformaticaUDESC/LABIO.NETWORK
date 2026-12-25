@@ -1,0 +1,52 @@
+.labio-art{margin:0;width:100%}
+.labio-art svg{display:block;width:100%;height:auto;overflow:visible}
+.labio-art .dev{cursor:pointer;outline:none;transition:opacity .35s}
+.labio-art .pad{transition:fill .4s,stroke .4s,stroke-width .3s}
+.labio-art .body{transition:transform .45s cubic-bezier(.2,1.5,.4,1)}
+.labio-art .dev.on .pad{fill:color-mix(in srgb,var(--c) 20%,#fff);stroke:var(--c)}
+.labio-art .dev.act .pad{fill:color-mix(in srgb,var(--c) 34%,#fff);stroke:var(--c);stroke-width:3}
+.labio-art .dev.act .body{transform:translateY(-20px)}
+.labio-art .focus .dev:not(.act):not(.near){opacity:.35}
+.labio-art .focus .cable:not(.on){opacity:.35}
+@media(prefers-reduced-motion:reduce){.labio-art *{transition:none!important}}
+.labio-art .cable{fill:none;stroke:#b9caf5;stroke-width:3;stroke-linejoin:round;transition:stroke .3s,stroke-width .3s,opacity .3s}
+.labio-art .cable.on{stroke:var(--c);stroke-width:4.5}
+
+
+/* LABIO.NETWORK V11 - integracao institucional */
+
+#inicio .labio-hero-v11 {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    overflow: visible;
+    isolation: isolate;
+}
+
+#inicio .labio-hero-v11 .labio-art {
+    width: 100%;
+    max-width: 950px;
+    margin: 0;
+}
+
+#inicio .labio-hero-v11 svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+@media (max-width: 900px) {
+    #inicio .labio-hero-v11 {
+        width: 100%;
+        margin: 15px auto;
+    }
+}
+
+@media (max-width: 600px) {
+    #inicio .labio-hero-v11 {
+        margin: 8px auto;
+    }
+}

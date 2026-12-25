@@ -1,0 +1,3762 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FBIO-01 · Fundamentos de Sequenciamento</title>
+<style>
+:root {
+ --navy:#082f57; --blue:#14518a; --blue2:#0e4175; --ink:#12314f; --muted:#6e8295;
+ --line:#d9e3ec; --panel:#fff; --bg:#f4f7f9; --green:#14775a; --warn:#8b651e;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.72 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit}
+.topbar{position:sticky;top:0;z-index:50;height:70px;background:#fff;border-top:4px solid var(--navy);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 7vw}
+.brand{display:flex;align-items:center;gap:15px}.brand-logo{display:block;width:172px;height:auto}.brand-copy{padding-left:15px;border-left:1px solid #d6e0e9}.brand strong{display:block;font-size:11px;letter-spacing:.13em;color:var(--navy)} .brand small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.progress-wrap{width:240px} .progress-row{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-bottom:5px} .progress-track{height:4px;background:#dfe7ed;border-radius:8px;overflow:hidden} .progress-fill{height:100%;width:0;background:var(--blue);transition:.25s}
+.layout{display:grid;grid-template-columns:310px minmax(0,1fr);max-width:1510px;margin:auto}
+.sidebar{position:sticky;top:70px;height:calc(100vh - 70px);overflow:auto;background:#fff;border-right:1px solid var(--line);padding:28px 20px}
+.course-code{font-size:11px;font-weight:800;letter-spacing:.11em;color:#698197} .sidebar h1{font-size:21px;line-height:1.18;margin:8px 0 4px;color:#082f57} .sidebar-sub{font-size:12px;color:var(--muted);margin-bottom:28px}
+.side-label{font-size:10px;font-weight:800;letter-spacing:.14em;color:#8092a4;margin:18px 8px 9px}
+.nav-item{width:100%;display:grid;grid-template-columns:34px 1fr 20px;align-items:center;gap:10px;border:0;background:transparent;border-radius:8px;padding:10px;text-align:left;color:#8b9aaa;cursor:pointer;margin:2px 0}
+.nav-item:hover:not(:disabled){background:#f2f6f9} .nav-item.active{background:#eaf2f8;color:var(--navy)} .nav-item:disabled{cursor:not-allowed;opacity:.55}
+.nav-num{width:28px;height:28px;border:1px solid #d3dee8;border-radius:50%;display:grid;place-items:center;font-size:11px}
+.active .nav-num{background:var(--green);color:#fff;border-color:var(--green)} .nav-copy strong{display:block;font-size:13px;line-height:1.25} .nav-copy small{display:block;font-size:10px;margin-top:4px}
+.nav-state{font-size:12px;text-align:center}
+.next-card{border:1px solid #d2dfe9;border-radius:8px;padding:14px;background:#fbfcfd} .next-card strong{display:block;font-size:13px;color:var(--navy)} .next-card span{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+.side-actions{display:flex;gap:8px;margin-top:14px} .ghost-btn{border:1px solid #cddae5;background:#fff;border-radius:6px;padding:8px 10px;color:#6d8092;font-size:12px;cursor:pointer}
+.main{padding:26px 28px 70px;min-width:0} .breadcrumb{color:#7990a5;font-size:13px;margin:4px 0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 18px rgba(9,39,72,.025)}
+.hero{padding:34px 38px} .eyebrow{font-size:12px;font-weight:900;letter-spacing:.12em;color:#1760a0} .hero h2{font-size:38px;line-height:1.12;margin:10px 0 4px;color:#062f59} .hero-sub{font-size:19px;color:#526a80}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px} .meta{border:1px solid #d4e0ea;border-radius:6px;padding:9px 11px;font-size:13px;color:#75889a} .meta strong{color:#102f4c}
+.main-banner{margin:18px 0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden} .main-banner img{display:block;width:100%;height:auto}
+.presentation{padding:26px 30px;margin-top:18px} .presentation h3{font-size:20px;margin:0 0 10px;color:#0a3157} .presentation p{font-size:16px;margin:.65em 0}
+.protocol-note{margin:18px 0;background:#fff;border:1px solid var(--line);border-left:4px solid #1c68a7;border-radius:8px;padding:16px 18px} .protocol-note strong{display:block;font-size:15px} .protocol-note span{font-size:14px;color:var(--muted)}
+.course-unit{display:none;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:18px} .course-unit.active{display:block}
+.unit-header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:26px 30px 22px} .unit-overline{font-size:11px;font-weight:900;letter-spacing:.12em;color:#1760a0} .unit-header h2{font-size:28px;line-height:1.2;margin:6px 0 4px;color:#072f58} .unit-header p{margin:0;color:#788b9d;font-size:15px}
+.unit-status{border:1px solid #cbd9e4;border-radius:999px;padding:6px 11px;font-size:10px;font-weight:800;color:#7b8c9c;text-transform:uppercase} .unit-status.done{color:var(--green);border-color:#b9d8c9}
+.unit-index{display:block;margin:0 0 20px;padding:22px 26px 24px;background:linear-gradient(135deg,#123f6d,#174f82);color:#fff;border-radius:0;box-shadow:0 7px 18px rgba(11,39,72,.10)}
+.unit-index>strong{display:block;font-size:12px;font-weight:900;letter-spacing:.11em;text-transform:uppercase;margin-bottom:13px}
+.unit-index>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.unit-index a{display:flex;align-items:center;min-height:48px;padding:9px 11px;color:#f4f8fb;text-decoration:none;border:1px solid rgba(255,255,255,.13);border-radius:7px;background:rgba(255,255,255,.06);font-size:12.5px;line-height:1.4}
+.unit-index a:hover{background:rgba(255,255,255,.13)}
+.unit-content{padding:12px 30px 0} .lesson-section{display:grid;grid-template-columns:42px 1fr;gap:16px;padding:30px 0;border-bottom:1px solid #e5ebf0} .lesson-number{font-size:12px;font-weight:800;color:#8ba0b3;padding-top:7px}
+.lesson-copy h3{font-size:23px;line-height:1.3;margin:0 0 14px;color:#082f57} .lesson-copy p{font-size:16.5px;line-height:1.82;margin:.75em 0} .lesson-copy code{background:#eef3f6;padding:2px 5px;border-radius:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace} .lesson-copy strong{color:#0d345a}
+.flow-arrow{text-align:center;font-size:24px;color:#2e6fa8;margin:4px 0}
+.lesson-figure{margin:24px 0 28px} .lesson-figure-frame{border:1px solid #d6e1e9;border-radius:10px;overflow:hidden;background:#fff} .lesson-figure img{display:block;width:100%;height:auto} .lesson-figure figcaption{font-size:13px;color:#6f8293;margin:9px 3px 0}
+.checkpoint-box{margin:28px 30px 30px;border:1px solid #cfdce7;border-top:3px solid var(--navy);border-radius:7px;padding:24px;background:#fbfcfd} .checkpoint-head{display:flex;justify-content:space-between;gap:20px} .checkpoint-head span{font-size:10px;letter-spacing:.12em;font-weight:900;color:#1760a0} .checkpoint-head h3{font-size:21px;margin:3px 0 3px} .checkpoint-head p{font-size:14px;color:#72879a;margin:0} .checkpoint-state{height:max-content;border:1px solid #cbd9e4;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:800;text-transform:uppercase}
+.reflection{border:1px solid #cbd9e5;border-left:4px solid var(--blue);border-radius:7px;padding:18px;margin-top:18px;background:#fff} .reflection h4{font-size:18px;margin:0 0 6px} .reflection p{font-size:14.5px;color:#5f7487;margin:6px 0} .timer-row{display:flex;align-items:center;gap:12px;margin-top:14px} .timer{font-size:20px;font-weight:900;color:#123f6d;min-width:64px} .timer-track{flex:1;height:6px;background:#e1e8ee;border-radius:10px;overflow:hidden} .timer-fill{height:100%;width:0;background:#1a669f;transition:width 1s linear}
+.primary-btn{border:0;background:#1765a1;color:#fff;border-radius:6px;padding:10px 14px;font-weight:750;cursor:pointer} .primary-btn:disabled{opacity:.5;cursor:not-allowed}
+.quiz-form{margin-top:20px} .checkpoint-question,.final-question{border:0;padding:0;margin:24px 0} legend{font-size:16px;font-weight:800;line-height:1.5;margin-bottom:10px;color:#103451}
+.answer-option{display:grid;grid-template-columns:22px 28px 1fr;align-items:start;gap:8px;padding:9px 8px;border-radius:6px;font-size:15px;line-height:1.5;cursor:pointer} .answer-option:hover{background:#f1f5f8} .answer-option input{margin-top:4px} .letter{font-weight:800;color:#5a7792}
+.feedback{margin-top:12px;font-size:14px;font-weight:700} .feedback.good{color:var(--green)} .feedback.bad{color:#9c5c23}
+.final-unit{display:none} .final-unit.active{display:block} .final-body{padding:12px 30px 30px} .final-intro{font-size:15px;color:#667c8f}
+.score-box{display:none;margin-top:20px;border:1px solid #cbd9e4;border-radius:8px;padding:18px;background:#f8fafc} .score-box.show{display:block} .score-box strong{font-size:22px;color:#0c3a65}
+.next-module-main{margin-top:22px;padding:24px 28px} .next-module-main h3{margin:0 0 8px;font-size:22px} .next-module-main.locked{opacity:.65} .next-module-main.unlocked{border-color:#bcd8ca}
+.pilot-survey{margin-top:22px;padding:30px}.pilot-survey-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;padding-bottom:22px;border-bottom:1px solid var(--line)}.pilot-survey-kicker{display:block;color:#1760a0;font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.pilot-survey h3{margin:6px 0 5px;color:#082f57;font-size:24px}.pilot-survey-head p{max-width:720px;margin:0;color:var(--muted);font-size:14px}.pilot-survey-meta{flex:none;padding:7px 10px;border:1px solid #cfdce7;border-radius:999px;color:#60778e;font-size:11px;font-weight:800}.pilot-lock{margin:20px 0 0;padding:15px 17px;border-left:3px solid #1760a0;background:#f2f6fa;color:#526a80;font-size:14px}.pilot-lock strong{color:#123a60}.pilot-survey-form{margin-top:8px}.pilot-question{margin:0;padding:22px 0;border:0;border-bottom:1px solid #e4ebf1}.pilot-question legend{margin:0 0 13px;font-size:15px}.pilot-scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.pilot-scale.four{grid-template-columns:repeat(4,minmax(0,1fr))}.pilot-option{display:flex;align-items:flex-start;gap:8px;min-height:52px;padding:10px 11px;border:1px solid #d6e1ea;border-radius:7px;background:#fff;color:#526a80;font-size:12px;line-height:1.35;cursor:pointer}.pilot-option:hover{border-color:#9ab8d1;background:#f8fbfd}.pilot-option:has(input:checked){border-color:#1760a0;background:#edf5fb;color:#0b3a64}.pilot-option input{flex:none;margin:2px 0 0;accent-color:#1760a0}.pilot-submit-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-top:22px}.pilot-submit-row p{margin:0;color:#73879a;font-size:12px}.pilot-status{min-height:22px;margin-top:12px;font-size:14px;font-weight:750}.pilot-status.success{color:var(--green)}.pilot-status.error{color:#9c5c23}.pilot-survey.submitted .pilot-question{opacity:.72}.pilot-survey.submitted .primary-btn{display:none}
+footer{color:#8796a4;font-size:11px;padding:24px 0;text-align:center}
+@media(max-width:1100px){.layout{grid-template-columns:260px 1fr} .unit-index>div{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:820px){.topbar{padding:0 16px} .progress-wrap{display:none} .layout{display:block} .sidebar{position:relative;top:0;height:auto;border-right:0;border-bottom:1px solid var(--line)} .main{padding:16px} .hero{padding:26px 22px} .hero h2{font-size:30px} .unit-index>div{grid-template-columns:1fr} .lesson-section{grid-template-columns:1fr} .lesson-number{padding:0}.pilot-survey{padding:22px}.pilot-survey-head,.pilot-submit-row{align-items:flex-start;flex-direction:column}.pilot-scale,.pilot-scale.four{grid-template-columns:1fr}}
+@media print{.topbar,.sidebar,.protocol-note,.checkpoint-box,.next-module-main{display:none!important} .layout{display:block} .main{padding:0} .course-unit{display:block!important;border:0}}
+</style>
+
+<style id="SECAO09_GERACOES_IMAGE_STYLE">
+
+.secao09-geracoes-figure {
+    margin-top: 26px !important;
+    margin-bottom: 30px !important;
+}
+
+.secao09-geracoes-figure .lesson-figure-frame {
+    background: #ffffff;
+
+    border: 1px solid #d5e1ea;
+    border-radius: 12px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 6px 20px
+        rgba(11,39,72,.055);
+}
+
+.secao09-geracoes-figure img {
+    display: block;
+
+    width: 100% !important;
+    height: auto !important;
+
+    max-width: 100% !important;
+
+    object-fit: contain !important;
+}
+
+.secao09-geracoes-figure figcaption {
+    margin-top: 11px !important;
+
+    color: #6d8194;
+
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+}
+
+.secao09-geracoes-figure figcaption strong {
+    color: #103b65;
+}
+
+</style>
+
+
+<style id="FBIO_SECAO10_SANGER_STYLE">
+
+.secao10-note {
+    margin: 18px 0 22px;
+    padding: 18px 20px;
+
+    background: #f8fbfd;
+    border: 1px solid #d8e4ee;
+    border-left: 5px solid #1765a1;
+    border-radius: 10px;
+}
+
+.secao10-note strong {
+    display: block;
+    margin-bottom: 8px;
+    color: #0b3358;
+    font-size: 15px;
+}
+
+.secao10-points {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 20px 0 24px;
+}
+
+.secao10-point {
+    padding: 14px 16px;
+    border: 1px solid #d7e3ec;
+    border-radius: 10px;
+    background: #fbfdff;
+}
+
+.secao10-point strong {
+    color: #0d345a;
+}
+
+.secao10-conclusion {
+    margin: 24px 0 8px;
+    padding: 16px 18px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f2f8fd 0%, #f9fbfd 100%);
+    border: 1px solid #d7e3ec;
+}
+
+.secao10-conclusion p {
+    margin: 0;
+}
+
+.secao10-sanger-figure {
+    margin-top: 24px !important;
+    margin-bottom: 28px !important;
+}
+
+.secao10-sanger-figure .lesson-figure-frame {
+    background: #ffffff;
+    border: 1px solid #d5e1ea;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(11,39,72,.055);
+}
+
+.secao10-sanger-figure img {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100% !important;
+    object-fit: contain !important;
+}
+
+.secao10-sanger-figure figcaption {
+    margin-top: 10px !important;
+    color: #6d8194;
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+}
+
+.secao10-sanger-figure figcaption strong {
+    color: #103b65;
+}
+
+</style>
+
+
+<style id="SECAO13_ILLUMINA_STYLE">
+
+.secao13-illumina-figure {
+    margin: 26px 0 30px !important;
+}
+
+.secao13-illumina-figure .lesson-figure-frame {
+    background: #ffffff;
+    border: 1px solid #d5e1ea;
+    border-radius: 12px;
+    overflow: hidden;
+
+    box-shadow:
+        0 6px 20px
+        rgba(11,39,72,.055);
+}
+
+.secao13-illumina-figure img {
+    display: block;
+
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+
+    object-fit: contain !important;
+}
+
+.secao13-illumina-figure figcaption {
+    margin-top: 11px !important;
+
+    color: #6d8194;
+
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+}
+
+.secao13-illumina-figure figcaption strong {
+    color: #103b65;
+}
+
+</style>
+
+<style id="LABIO_EMBED_BADGE_FIX">
+/* O Workspace já exibe o selo geral do site; evita duplicação no portal incorporado. */
+#nl-badge-frame{display:none!important}
+
+/* No Workspace, o curso passa a fazer parte da página principal, sem rolagem interna. */
+html.is-embedded,
+html.is-embedded body{
+  height:auto!important;
+  min-height:0!important;
+  overflow:visible!important;
+  background:#fff!important;
+}
+html.is-embedded .topbar{
+  display:none!important;
+}
+html.is-embedded .layout{
+  width:100%!important;
+  max-width:none!important;
+  grid-template-columns:250px minmax(0,1fr)!important;
+  align-items:start!important;
+}
+html.is-embedded .sidebar{
+  position:relative!important;
+  top:auto!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+  padding:28px 18px!important;
+  border-right:1px solid #e4eaf0!important;
+  background:#fbfcfd!important;
+}
+html.is-embedded .main{
+  padding:22px 28px 40px!important;
+  background:#fff!important;
+}
+html.is-embedded .breadcrumb{
+  display:none!important;
+}
+html.is-embedded .course-code,
+html.is-embedded .side-label,
+html.is-embedded .eyebrow,
+html.is-embedded .unit-overline{
+  letter-spacing:.09em!important;
+}
+html.is-embedded .sidebar h1{
+  margin-top:6px!important;
+  font-size:19px!important;
+}
+html.is-embedded .sidebar-sub{
+  margin-bottom:22px!important;
+}
+html.is-embedded .nav-item{
+  padding:8px!important;
+  margin:1px 0!important;
+}
+html.is-embedded .nav-num{
+  width:26px!important;
+  height:26px!important;
+}
+html.is-embedded .hero{
+  padding:8px 0 24px!important;
+  border:0!important;
+  border-bottom:1px solid #e2e8ee!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:#fff!important;
+}
+html.is-embedded .hero h2{
+  margin-top:8px!important;
+  font-size:34px!important;
+}
+html.is-embedded .hero-sub{
+  font-size:17px!important;
+}
+html.is-embedded .meta-row{
+  gap:6px!important;
+  margin-top:16px!important;
+}
+html.is-embedded .meta{
+  padding:6px 9px!important;
+  border-color:#e0e7ed!important;
+  border-radius:5px!important;
+  background:#fafbfd!important;
+  font-size:12px!important;
+}
+html.is-embedded .main-banner{
+  margin:18px 0 20px!important;
+  border:0!important;
+  border-radius:8px!important;
+  box-shadow:none!important;
+}
+html.is-embedded .presentation,
+html.is-embedded .course-unit,
+html.is-embedded .next-module-main{
+  border-color:#e1e7ed!important;
+  border-radius:8px!important;
+  box-shadow:none!important;
+}
+html.is-embedded .presentation{
+  padding:22px 24px!important;
+}
+html.is-embedded .unit-header{
+  padding:22px 24px 18px!important;
+}
+html.is-embedded .unit-content{
+  padding-left:24px!important;
+  padding-right:24px!important;
+}
+html.is-embedded .unit-index{
+  margin-bottom:12px!important;
+  padding:18px 22px!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+</style>
+<script>if(window.self!==window.top)document.documentElement.classList.add("is-embedded");</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img class="brand-logo" src="../../assets/images/labio-network-logo.png" alt="LABIO.NETWORK">
+    <div class="brand-copy"><strong>FORMAÇÃO</strong><small>Capacitação científica e bioinformática</small></div>
+  </div>
+  <div class="progress-wrap"><div class="progress-row"><span>Progresso curricular</span><strong id="progressText">0%</strong></div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div></div>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="course-code">FBIO-01 · NÚCLEO FUNDAMENTAL</div>
+  <h1>Fundamentos de Sequenciamento</h1>
+  <div class="sidebar-sub">Do sequenciador ao FASTQ</div>
+  <div class="side-label">PERCURSO CURRICULAR</div>
+  <nav>
+<button class="nav-item" data-unit="0" id="navUnit0" type="button">
+  <span class="nav-num">01</span>
+  <span class="nav-copy"><strong>Fundamentos do processo</strong><small>Seções 01–08</small></span>
+  <span class="nav-state" id="navState0">◻</span>
+</button>
+<button class="nav-item" data-unit="1" id="navUnit1" type="button">
+  <span class="nav-num">02</span>
+  <span class="nav-copy"><strong>Gerações e plataformas</strong><small>Seções 09–14</small></span>
+  <span class="nav-state" id="navState1">◻</span>
+</button>
+<button class="nav-item" data-unit="2" id="navUnit2" type="button">
+  <span class="nav-num">03</span>
+  <span class="nav-copy"><strong>Comprimento e arquitetura das reads</strong><small>Seções 15–23</small></span>
+  <span class="nav-state" id="navState2">◻</span>
+</button>
+<button class="nav-item" data-unit="3" id="navUnit3" type="button">
+  <span class="nav-num">04</span>
+  <span class="nav-copy"><strong>Do sinal à qualidade</strong><small>Seções 24–28</small></span>
+  <span class="nav-state" id="navState3">◻</span>
+</button>
+<button class="nav-item" data-unit="4" id="navUnit4" type="button">
+  <span class="nav-num">05</span>
+  <span class="nav-copy"><strong>FASTQ e formatos do instrumento</strong><small>Seções 29–42</small></span>
+  <span class="nav-state" id="navState4">◻</span>
+</button>
+<button class="nav-item" data-unit="5" id="navUnit5" type="button">
+  <span class="nav-num">06</span>
+  <span class="nav-copy"><strong>Estratégias de sequenciamento</strong><small>Seções 43–58</small></span>
+  <span class="nav-state" id="navState5">◻</span>
+</button>
+<button class="nav-item" data-unit="6" id="navUnit6" type="button">
+  <span class="nav-num">07</span>
+  <span class="nav-copy"><strong>Controle de qualidade e início do pipeline</strong><small>Seções 59–68</small></span>
+  <span class="nav-state" id="navState6">◻</span>
+</button>
+    <button class="nav-item" data-unit="7" id="navUnit7" type="button">
+      <span class="nav-num">08</span><span class="nav-copy"><strong>Avaliação final</strong><small>25 questões</small></span><span class="nav-state" id="navState7">◻</span>
+    </button>
+  </nav>
+  <div class="side-label">PRÓXIMO MÓDULO</div>
+  <div class="next-card" id="nextCard"><strong>FBIO-02 · Controle de qualidade de reads</strong><span id="nextCardText">Bloqueado. Conclua o FBIO-01 com domínio suficiente.</span></div>
+  <div class="side-actions"><button class="ghost-btn" onclick="window.print()">Imprimir</button><button class="ghost-btn" id="resetProgress">Reiniciar progresso</button></div>
+</aside>
+
+<main class="main">
+  <div class="breadcrumb">Portal de Formação / Bioinformática / Núcleo Fundamental / FBIO-01</div>
+
+  <section class="card hero">
+    <div class="eyebrow">MÓDULO INSTITUCIONAL · FUNDAMENTOS</div>
+    <h2>Fundamentos de Sequenciamento</h2>
+    <div class="hero-sub">Do sequenciador ao FASTQ</div>
+    <div class="meta-row">
+      <div class="meta"><strong>Código:</strong> FBIO-01</div>
+      <div class="meta"><strong>Carga estimada:</strong> 20–30 min</div>
+      <div class="meta"><strong>Pré-requisitos:</strong> nenhum</div>
+      <div class="meta"><strong>Conteúdo:</strong> 68 seções</div>
+      <div class="meta"><strong>Avaliação:</strong> 25 questões</div>
+      <div class="meta"><strong>Progressão:</strong> ≥ 22 acertos</div>
+    </div>
+  </section>
+
+  <div class="main-banner">
+    <img src="assets/figuras/fbio01_banner_principal.png" alt="Fundamentos do Processo — do organismo ao dado digital"
+         onerror="this.closest('.main-banner').remove()">
+  </div>
+
+  <section class="card presentation"><h3>Apresentação do módulo</h3><p><strong>Módulo introdutório · 20–30 min · Sem pré-requisitos</strong></p>
+<p>O sequenciamento de DNA e RNA está no centro de grande parte da biologia molecular moderna. Hoje, técnicas de sequenciamento são utilizadas para estudar desde uma única mutação em um gene até genomas completos, comunidades microbianas, expressão gênica, evolução de vírus, resistência antimicrobiana, câncer, biodiversidade e epidemiologia molecular. No entanto, quando alguém começa a estudar bioinformática, é comum entrar diretamente em programas como FastQC, fastp, BWA, minimap2, SPAdes ou Kraken2 sem compreender exatamente como os arquivos analisados por esses programas foram produzidos.</p>
+<p>Esse entendimento é importante porque um arquivo de sequenciamento não surge diretamente da amostra biológica. Entre uma amostra de sangue, uma cultura bacteriana, uma folha, uma amostra de solo ou um swab e o arquivo FASTQ existe uma sequência de etapas laboratoriais, instrumentais e computacionais. Cada uma dessas etapas pode introduzir características, limitações e até erros que posteriormente aparecerão nos dados bioinformáticos.</p>
+<p>Neste módulo, vamos acompanhar esse caminho desde o material biológico até os arquivos usados no pipeline. O objetivo não é apenas memorizar nomes de tecnologias, mas compreender o processo como um fluxo contínuo. Ao final, você deverá saber explicar o que é uma biblioteca de sequenciamento, o que é uma read, por que existem índices e adaptadores, como um equipamento transforma um fenômeno físico em bases A, C, G e T, o que significam os escores de qualidade Phred e por que FASTA, FASTQ, BAM, BCL e POD5 representam etapas diferentes do processo.</p></section>
+  <div class="protocol-note"><strong>Progressão por domínio</strong><span>As unidades são liberadas sequencialmente. Cada checkpoint exige domínio integral dos conceitos básicos da unidade anterior. Antes de responder, há uma pausa curta de consolidação para recuperar mentalmente o que foi aprendido.</span></div>
+
+  
+<article class="course-unit" id="unit0" data-unit="0">
+  <header class="unit-header">
+    <div>
+      <span class="unit-overline">UNIDADE 01 · SEÇÕES 01–08</span>
+      <h2>Fundamentos do processo</h2>
+      <p>Amostra, extração, biblioteca, adaptadores, índices e reads.</p>
+    </div>
+    <div class="unit-status" id="unitStatus0">Bloqueada</div>
+  </header>
+  <div class="unit-index">
+    <strong>Nesta unidade</strong>
+    <div><a href="#s1" data-section="1">01. O Que Significa Sequenciar?</a><a href="#s2" data-section="2">02. Do Organismo Ao Dado Digital</a><a href="#s3" data-section="3">03. Extração De Dna Ou Rna</a><a href="#s4" data-section="4">04. Quantidade, Pureza E Integridade</a><a href="#s5" data-section="5">05. O Que É Uma Biblioteca De Sequenciamento?</a><a href="#s6" data-section="6">06. O Que São Adaptadores?</a><a href="#s7" data-section="7">07. Índices, Barcodes E Multiplexação</a><a href="#s8" data-section="8">08. O Que É Uma Read?</a></div>
+  </div>
+  <div class="unit-content">
+    
+<section class="lesson-section" id="s1">
+  <div class="lesson-number">01</div>
+  <div class="lesson-copy">
+    <h3>O Que Significa Sequenciar?</h3>
+    <p>Quando dizemos que um DNA foi “sequenciado”, estamos dizendo que tentamos determinar a ordem dos nucleotídeos presentes naquela molécula. Em outras palavras, queremos descobrir a sequência de bases que compõem determinado fragmento.</p>
+<p>Uma representação simplificada poderia ser:</p>
+<p><code>ACGTTGCAATCGGATC</code></p>
+<p>Entretanto, nenhum sequenciador observa diretamente essas letras. A molécula de DNA não possui um “A” escrito sobre uma adenina nem um “G” escrito sobre uma guanina. O equipamento precisa inferir a identidade das bases a partir de fenômenos físicos ou químicos que acontecem durante o processo de leitura.</p>
+<p>Dependendo da tecnologia, o sequenciador pode detectar fluorescência produzida durante a incorporação de nucleotídeos, alterações na corrente elétrica provocadas pela passagem de DNA por um nanoporo, diferenças no comprimento de fragmentos separados por eletroforese ou outros eventos moleculares.</p>
+<p>Portanto, uma forma mais correta de compreender o sequenciamento é:</p>
+<p><strong>sequenciar é transformar propriedades moleculares em sinais mensuráveis e, posteriormente, transformar esses sinais em uma sequência de bases.</strong></p>
+<p>Existe, portanto, uma cadeia de conversões:</p>
+<figure class="lesson-figure">
+  <div class="lesson-figure-frame">
+    <img src="assets/figuras/secao01_molecula_sinal.png" alt="Molécula biológica, sinal físico ou químico, interpretação computacional e sequência de bases" loading="lazy"
+         onerror="this.closest('figure').remove()">
+  </div>
+  <figcaption><strong>Figura 1.</strong> Do fenômeno molecular à sequência digital.</figcaption>
+</figure>
+
+<p>Essa interpretação computacional é extremamente importante. Em praticamente todas as tecnologias modernas, existe algum processo computacional entre o sinal detectado pelo equipamento e a sequência que será entregue ao pesquisador.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s2">
+  <div class="lesson-number">02</div>
+  <div class="lesson-copy">
+    <h3>Do Organismo Ao Dado Digital</h3>
+    <p>Imagine que um pesquisador queira sequenciar uma bactéria isolada de uma amostra clínica. O primeiro elemento disponível não é uma sequência de DNA, mas uma amostra física contendo células bacterianas.</p>
+<p>O fluxo inicial poderia ser representado da seguinte maneira:</p>
+<figure class="lesson-figure">
+  <div class="lesson-figure-frame">
+    <img src="assets/figuras/secao02_fluxo_organismo_dado.png" alt="Fluxo do organismo ao dado digital" loading="lazy"
+         onerror="this.closest('figure').remove()">
+  </div>
+  <figcaption><strong>Figura 2.</strong> Fluxo integrado da amostra biológica ao arquivo de sequência.</figcaption>
+</figure>
+
+<p>Cada etapa influencia a próxima.</p>
+<p>Se a extração produzir DNA altamente degradado, por exemplo, uma tecnologia projetada para produzir reads extremamente longas pode não alcançar todo o seu potencial, pois as moléculas já chegarão fragmentadas ao equipamento. Da mesma forma, se houver contaminantes químicos na amostra, determinadas reações da preparação de biblioteca podem ser prejudicadas.</p>
+<p>Isso significa que problemas observados mais tarde na bioinformática nem sempre surgiram na bioinformática. Muitas vezes, eles refletem eventos ocorridos muito antes da geração do FASTQ.</p>
+<p>Por essa razão, um bioinformata deve compreender pelo menos os princípios básicos das etapas laboratoriais anteriores ao sequenciamento.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s3">
+  <div class="lesson-number">03</div>
+  <div class="lesson-copy">
+    <h3>Extração De Dna Ou Rna</h3>
+    <p>A primeira etapa fundamental é obter o ácido nucleico que será analisado. Dependendo do projeto, esse material pode ser DNA genômico, RNA total, RNA mensageiro, DNA ambiental, DNA viral, produtos de PCR ou outras moléculas.</p>
+<p>A extração procura romper células ou partículas, liberar o material genético e separá-lo de proteínas, lipídios, sais e outras moléculas presentes na amostra.</p>
+<p>O resultado ideal depende do objetivo experimental. Em alguns projetos de short reads, fragmentação moderada do DNA pode não representar um grande problema, pois o DNA será fragmentado posteriormente de qualquer forma. Em projetos voltados a long reads, entretanto, preservar moléculas muito grandes pode ser determinante.</p>
+<p>Isso ocorre porque nenhuma tecnologia consegue gerar uma read maior que a molécula efetivamente apresentada ao sistema. Se todo o DNA estiver quebrado em fragmentos de 5 kilobases, não será possível esperar uma grande quantidade de reads de 50 ou 100 kilobases simplesmente porque essas moléculas longas já não existem na amostra.</p>
+<p>No caso do RNA, a situação pode ser ainda mais sensível, pois RNA é uma molécula relativamente suscetível à degradação. Um RNA degradado pode distorcer análises de expressão gênica ou dificultar a reconstrução de transcritos completos.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s4">
+  <div class="lesson-number">04</div>
+  <div class="lesson-copy">
+    <h3>Quantidade, Pureza E Integridade</h3>
+    <p>Antes de preparar a biblioteca, normalmente é necessário avaliar a qualidade do material extraído. Essa avaliação pode envolver três dimensões principais: quantidade, pureza e integridade.</p>
+<p>A quantidade responde a uma pergunta simples: <strong>quanto DNA ou RNA existe na amostra?</strong></p>
+<p>Diferentes protocolos exigem quantidades mínimas de material. Uma concentração muito baixa pode comprometer a eficiência da preparação da biblioteca ou obrigar o uso de etapas adicionais de amplificação.</p>
+<p>A pureza procura verificar se substâncias indesejadas acompanharam o ácido nucleico durante a extração. Sais, proteínas, fenol, etanol residual e outros compostos podem interferir em reações enzimáticas.</p>
+<p>A integridade, por sua vez, descreve o estado físico das moléculas. DNA muito fragmentado possui menor comprimento médio. RNA degradado apresenta perda progressiva de moléculas intactas.</p>
+<p>Essas três propriedades não são equivalentes. Uma amostra pode possuir muito DNA, porém altamente degradado. Pode também possuir DNA íntegro, porém contaminado. Pode ainda possuir excelente pureza, mas concentração insuficiente.</p>
+<p>Por isso, “ter DNA” não significa automaticamente “ter uma boa amostra para sequenciamento”.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s5">
+  <div class="lesson-number">05</div>
+  <div class="lesson-copy">
+    <h3>O Que É Uma Biblioteca De Sequenciamento?</h3>
+    <p>Depois da extração e do controle de qualidade, o material precisa ser preparado para a plataforma que será utilizada. Essa preparação produz aquilo que chamamos de <strong>biblioteca de sequenciamento</strong>.</p>
+<p>A palavra biblioteca pode causar confusão para quem está começando, pois na computação usamos “library” para falar de bibliotecas de software. Aqui o significado é completamente diferente.</p>
+<p>Uma biblioteca de sequenciamento é uma coleção de moléculas preparadas de forma que possam ser reconhecidas e processadas pelo equipamento.</p>
+<p>O DNA extraído diretamente de uma célula geralmente não é simplesmente colocado no sequenciador sem modificações. Dependendo da plataforma e do protocolo, ele pode ser fragmentado, reparado, selecionado por tamanho, amplificado e ligado a sequências artificiais.</p>
+<p>Essas sequências artificiais são fundamentais porque permitem que as moléculas interajam com os componentes da plataforma.</p>
+<p>Podemos imaginar o processo de maneira simplificada:</p>
+<figure class="lesson-figure">
+  <div class="lesson-figure-frame">
+    <img src="assets/figuras/secao05_biblioteca.png" alt="DNA original, processamento laboratorial e moléculas compatíveis com o sequenciador" loading="lazy"
+         onerror="this.closest('figure').remove()">
+  </div>
+  <figcaption><strong>Figura 3.</strong> Preparação de uma biblioteca de sequenciamento.</figcaption>
+</figure>
+
+<p>O resultado dessa preparação é a biblioteca.</p>
+<p>Diferentes plataformas exigem bibliotecas diferentes. Isso significa que a preparação realizada para uma corrida Illumina não é necessariamente igual à realizada para PacBio ou Oxford Nanopore.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s6">
+  <div class="lesson-number">06</div>
+  <div class="lesson-copy">
+    <h3>O Que São Adaptadores?</h3>
+    <p>Adaptadores são pequenas sequências artificiais ligadas às moléculas durante a preparação da biblioteca.</p>
+<p>Eles não fazem parte originalmente do genoma do organismo estudado. São introduzidos porque desempenham funções técnicas necessárias ao sequenciamento.</p>
+<p>Dependendo do protocolo, os adaptadores podem permitir a ligação do fragmento ao sistema de sequenciamento, servir como regiões reconhecidas por primers, incorporar índices de amostras ou permitir determinadas etapas de amplificação.</p>
+<p>Imagine um fragmento biológico:</p>
+<figure class="lesson-figure">
+  <div class="lesson-figure-frame">
+    <img src="assets/figuras/secao06_adaptadores.png" alt="Adição de adaptadores às extremidades de um fragmento biológico" loading="lazy"
+         onerror="this.closest('figure').remove()">
+  </div>
+  <figcaption><strong>Figura 4.</strong> Adaptadores adicionados durante a preparação da biblioteca.</figcaption>
+</figure>
+
+<p>O equipamento precisa dessas estruturas para manipular adequadamente a molécula.</p>
+<p>O problema aparece quando parte do adaptador também é sequenciada.</p>
+<p>Isso pode acontecer, por exemplo, quando o fragmento de DNA é menor do que o número de ciclos de leitura realizado pelo equipamento. O sequenciador termina de atravessar a região biológica e começa a ler o adaptador.</p>
+<p>Essas sequências artificiais podem aparecer no FASTQ.</p>
+<p>É por isso que programas como fastp ou Cutadapt conseguem detectar e remover adaptadores durante o pré-processamento.</p>
+<p>Portanto, quando uma ferramenta de controle de qualidade aponta “adapter contamination”, isso não significa necessariamente que houve uma contaminação externa no laboratório. Muitas vezes significa simplesmente que sequências técnicas da biblioteca permaneceram dentro das reads.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s7">
+  <div class="lesson-number">07</div>
+  <div class="lesson-copy">
+    <h3>Índices, Barcodes E Multiplexação</h3>
+    <p>Equipamentos modernos podem gerar uma quantidade enorme de dados em uma única corrida. Frequentemente, uma única amostra não necessita de toda essa capacidade.</p>
+<p>Suponha que um sequenciador consiga gerar centenas de milhões de reads, mas cada amostra do experimento precise apenas de alguns milhões. Utilizar uma corrida completa para cada amostra seria extremamente ineficiente e caro.</p>
+<p>A solução é colocar várias amostras na mesma corrida.</p>
+<p>Mas surge um problema: depois do sequenciamento, como saber qual read pertence a qual amostra?</p>
+<p>Para resolver isso, adicionam-se pequenas sequências identificadoras às bibliotecas. Essas sequências são chamadas, dependendo da plataforma e do protocolo, de <strong>índices</strong> ou <strong>barcodes</strong>.</p>
+<p>Imagine três amostras:</p>
+<figure class="lesson-figure">
+  <div class="lesson-figure-frame">
+    <img src="assets/figuras/secao07_indices.png" alt="Amostras identificadas por índices ou barcodes" loading="lazy"
+         onerror="this.closest('figure').remove()">
+  </div>
+  <figcaption><strong>Figura 5.</strong> Índices permitem multiplexar e posteriormente demultiplexar amostras.</figcaption>
+</figure>
+
+<p>As três bibliotecas podem ser misturadas e sequenciadas juntas.</p>
+<p>O processo de combinar múltiplas amostras em uma mesma corrida é chamado de <strong>multiplexação</strong>.</p>
+<p>Após o sequenciamento, o software lê os índices e separa novamente os dados.</p>
+<p>A separação é chamada de <strong>demultiplexação</strong>.</p>
+<p>Portanto:</p>
+<p><strong>multiplexação = juntar amostras</strong></p>
+<p><strong>demultiplexação = separar computacionalmente as reads depois da corrida</strong></p>
+<p>Esse conceito é extremamente importante porque explica por que um único sequenciamento pode gerar dezenas ou centenas de arquivos FASTQ diferentes.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s8">
+  <div class="lesson-number">08</div>
+  <div class="lesson-copy">
+    <h3>O Que É Uma Read?</h3>
+    <p>Uma vez que o sequenciador interpreta uma molécula ou fragmento, ele produz uma sequência chamada <strong>read</strong>, ou leitura.</p>
+<p>Uma read pode ser algo como:</p>
+<p><code>ACGTTGCATCGATCGGATCA</code></p>
+<p>Cada read representa uma observação de uma molécula ou de parte de uma molécula.</p>
+<p>O tamanho dessas reads varia enormemente entre tecnologias.</p>
+<p>Uma plataforma de short reads pode produzir milhões ou bilhões de reads com cerca de 50 a 300 bases. Uma plataforma de long reads pode produzir sequências com milhares, dezenas de milhares ou até centenas de milhares de bases.</p>
+<p>Esse comprimento é importante porque determina quanta informação estrutural existe em cada observação.</p>
+<p>Considere duas reads:</p>
+<figure class="lesson-figure">
+  <div class="lesson-figure-frame">
+    <img src="assets/figuras/secao08_reads.png" alt="Comparação visual entre reads de diferentes comprimentos" loading="lazy"
+         onerror="this.closest('figure').remove()">
+  </div>
+  <figcaption><strong>Figura 6.</strong> Reads mais longas preservam mais contexto estrutural.</figcaption>
+</figure>
+
+<p>Mesmo que as duas sejam corretas, a segunda pode atravessar uma região genômica muito maior e conectar informações que a primeira não consegue relacionar.</p>
+<p>É exatamente essa diferença que torna o comprimento das reads tão importante em montagem de genomas, identificação de variantes estruturais e resolução de regiões repetitivas.</p>
+<hr>
+  </div>
+</section>
+  </div>
+  <section class="checkpoint-box" id="checkpoint0">
+    <div class="checkpoint-head">
+      <div><span>VERIFICAÇÃO DE APRENDIZAGEM</span><h3>Checkpoint da unidade</h3>
+      <p>É necessário acertar as 3 questões para liberar a unidade seguinte.</p></div>
+      <div class="checkpoint-state" id="cpState0">Pendente</div>
+    </div>
+    <div class="checkpoint-stage" id="checkpointStage0"></div>
+  </section>
+</article>
+<article class="course-unit" id="unit1" data-unit="1">
+  <header class="unit-header">
+    <div>
+      <span class="unit-overline">UNIDADE 02 · SEÇÕES 09–14</span>
+      <h2>Gerações e plataformas</h2>
+      <p>Sanger, NGS, Illumina e clusters.</p>
+    </div>
+    <div class="unit-status" id="unitStatus1">Bloqueada</div>
+  </header>
+  <div class="unit-index">
+    <strong>Nesta unidade</strong>
+    <div><a href="#s9" data-section="9">09. Primeira, Segunda E Terceira Gerações</a><a href="#s10" data-section="10">10. Sanger — A Primeira Geração</a><a href="#s11" data-section="11">11. O Nascimento Do Ngs</a><a href="#s12" data-section="12">12. Illumina E O Sequenciamento Por Síntese</a><a href="#s13" data-section="13">13. Como A Illumina Lê O Dna?</a><a href="#s14" data-section="14">14. Clusters E Amplificação Local</a></div>
+  </div>
+  <div class="unit-content">
+    
+<section class="lesson-section" id="s9">
+  <div class="lesson-number">09</div>
+  <div class="lesson-copy">
+    <h3>Primeira, Segunda E Terceira Gerações</h3>
+    <p>As tecnologias de sequenciamento costumam ser divididas didaticamente em primeira, segunda e terceira geração. Essa classificação é útil para estudar a evolução tecnológica, embora não deva ser entendida como uma fronteira absoluta entre todos os métodos existentes.</p>
+<p>A primeira geração está associada principalmente ao sequenciamento de Sanger.</p>
+<p>A segunda geração ficou marcada pelo surgimento do sequenciamento massivamente paralelo, no qual milhões de fragmentos podem ser lidos ao mesmo tempo. Illumina é o principal exemplo.</p>
+<p>A terceira geração é frequentemente associada a tecnologias capazes de observar moléculas individuais e produzir long reads, como PacBio e Oxford Nanopore.</p>
+
+<!-- FIGURA_SECAO09_START -->
+
+<figure class="lesson-figure secao09-geracoes-figure">
+
+    <div class="lesson-figure-frame">
+
+        <img
+            src="assets/figuras/secao09_geracoes.png"
+            alt="Comparação entre primeira, segunda e terceira gerações de sequenciamento, incluindo Sanger, Illumina, PacBio e Oxford Nanopore"
+            loading="lazy"
+        >
+
+    </div>
+
+    <figcaption>
+        <strong>Figura 7.</strong>
+        Evolução das principais gerações de sequenciamento:
+        Sanger na primeira geração, sequenciamento massivamente
+        paralelo na segunda geração e tecnologias de leitura longa
+        de molécula única na terceira geração.
+    </figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO09_END -->
+
+<p>A principal transformação histórica foi passar de uma situação em que poucas sequências eram obtidas por experimento para outra em que milhões de moléculas podiam ser analisadas em paralelo.</p>
+<p>Isso transformou completamente a escala da genômica.</p>
+<p>Sequenciar um genoma que antes exigia enormes consórcios e anos de trabalho passou a se tornar uma rotina de laboratório em muitos contextos.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s10">
+  <div class="lesson-number">10</div>
+  
+<div class="lesson-copy">
+  <h3>Sanger — A Primeira Geração</h3>
+
+  <p>O sequenciamento de Sanger foi desenvolvido na década de 1970 e se tornou, durante décadas, o principal método de determinação de sequências de DNA.</p>
+
+  <div class="secao10-note">
+    <strong>Princípio central</strong>
+    <p>O método de Sanger baseia-se na síntese controlada de DNA e na interrupção da extensão da molécula quando nucleotídeos terminadores específicos são incorporados.</p>
+  </div>
+
+  <p>Seu princípio fundamental envolve a síntese de DNA e a utilização de nucleotídeos especiais chamados <strong>dideoxinucleotídeos</strong>, ou ddNTPs.</p>
+
+  <p>Durante uma reação normal de síntese, uma DNA polimerase adiciona nucleotídeos sucessivamente à nova fita. Entretanto, quando um ddNTP é incorporado, a extensão daquela molécula é interrompida.</p>
+
+  <p>Como essa interrupção pode ocorrer em diferentes posições, a reação produz fragmentos de diferentes comprimentos. Esses fragmentos podem posteriormente ser separados por eletroforese capilar.</p>
+
+  <figure class="lesson-figure secao10-sanger-figure">
+    <div class="lesson-figure-frame">
+      <img
+        src="assets/figuras/secao10_sanger.png"
+        alt="Representação do sequenciamento de Sanger e cromatograma"
+        loading="lazy"
+        onerror="this.closest('figure').remove()"
+      >
+    </div>
+    <figcaption><strong>Figura 8.</strong> Representação do método de Sanger, destacando a interrupção da síntese por ddNTPs, a separação dos fragmentos e a leitura final em cromatograma.</figcaption>
+  </figure>
+
+  <p>Como os nucleotídeos terminadores possuem marcadores fluorescentes diferentes, o equipamento consegue determinar qual base estava presente na extremidade de cada fragmento.</p>
+
+  <p>O resultado pode ser representado como um <strong>cromatograma</strong>, no qual diferentes picos correspondem às bases detectadas.</p>
+
+  <div class="secao10-points">
+
+    <div class="secao10-point">
+      <strong>Escala:</strong> Sanger produz poucas sequências em comparação com plataformas modernas.
+    </div>
+
+    <div class="secao10-point">
+      <strong>Aplicações clássicas:</strong> confirmação de variantes, validação de produtos de PCR, verificação de plasmídeos e sequenciamento de regiões específicas.
+    </div>
+
+    <div class="secao10-point">
+      <strong>Interpretação correta:</strong> o surgimento do NGS não tornou o Sanger inútil; apenas deslocou seu papel para aplicações em que sua escala é suficiente e sua precisão em alvos específicos continua vantajosa.
+    </div>
+
+  </div>
+
+  <p>Portanto, o surgimento do NGS não substituiu completamente o método de Sanger. Em vez disso, redefiniu seu lugar dentro do laboratório molecular moderno.</p>
+
+  <div class="secao10-conclusion">
+    <p><strong>Em síntese:</strong> Sanger foi a principal referência histórica do sequenciamento de DNA, e ainda hoje permanece extremamente útil quando o objetivo não exige milhões de reads, mas sim análise pontual, confirmação técnica ou validação dirigida.</p>
+  </div>
+
+</div>
+</section>
+<section class="lesson-section" id="s11">
+  <div class="lesson-number">11</div>
+  <div class="lesson-copy">
+    <h3>O Nascimento Do Ngs</h3>
+    <p>A expressão <strong>Next-Generation Sequencing</strong>, ou NGS, surgiu para descrever uma nova geração de tecnologias capazes de produzir dados em uma escala muito maior do que Sanger.</p>
+<p>A grande mudança foi a paralelização.</p>
+<p>Em vez de sequenciar poucas moléculas individualmente, tornou-se possível acompanhar milhões de moléculas simultaneamente.</p>
+<p>Por isso também encontramos a expressão <strong>massively parallel sequencing</strong>, ou sequenciamento massivamente paralelo.</p>
+<p>Essa paralelização reduziu drasticamente o custo por base sequenciada.</p>
+<p>Considere uma comparação conceitual.</p>
+<p>No Sanger, um experimento pode produzir uma sequência de centenas de bases.</p>
+<p>Em uma corrida de NGS, podemos produzir milhões ou bilhões de reads.</p>
+<p>Esse salto de escala permitiu o surgimento de aplicações como:</p>
+<p>sequenciamento de genomas completos, RNA-seq em larga escala, metagenômica, painéis de variantes, estudos populacionais, estudos de câncer, vigilância genômica e muitas outras.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s12">
+  <div class="lesson-number">12</div>
+  <div class="lesson-copy">
+    <h3>Illumina E O Sequenciamento Por Síntese</h3>
+    <p>Illumina se tornou uma das plataformas mais utilizadas no mundo para sequenciamento de segunda geração.</p>
+<p>Famílias de equipamentos como MiSeq, NextSeq, HiSeq e NovaSeq utilizam princípios de sequenciamento por síntese.</p>
+<p>É importante distinguir o nome da tecnologia do nome dos equipamentos.</p>
+<p><strong>NGS é uma categoria tecnológica ampla.</strong></p>
+<p><strong>Illumina é uma empresa e uma família tecnológica dentro desse universo.</strong></p>
+<p><strong>HiSeq, MiSeq, NextSeq e NovaSeq são linhas específicas de equipamentos.</strong></p>
+<p>Portanto, afirmar que “HiSeq é NGS” é aceitável em linguagem informal, mas tecnicamente mais correto seria dizer que HiSeq é uma família de sequenciadores Illumina baseada em tecnologia NGS.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s13">
+  <div class="lesson-number">13</div>
+  <div class="lesson-copy">
+    <h3>Como A Illumina Lê O Dna?</h3>
+    <p>No sequenciamento Illumina, a identidade das bases é inferida durante ciclos sucessivos de síntese de DNA.</p>
+<p>De maneira simplificada, um nucleotídeo marcado é incorporado à molécula em cada ciclo. O sistema registra um sinal fluorescente relacionado à identidade daquele nucleotídeo.</p>
+<p>Depois, o processo é repetido.</p>
+
+
+<!-- FIGURA_SECAO13_START -->
+
+<figure class="lesson-figure secao13-illumina-figure">
+
+    <div class="lesson-figure-frame">
+
+        <img
+            src="assets/figuras/secao13_como_illumina_le_dna.png"
+            alt="Representação do sequenciamento Illumina por síntese, com incorporação de nucleotídeos fluorescentes e identificação das bases"
+            loading="lazy"
+        >
+
+    </div>
+
+    <figcaption>
+        <strong>Figura 9.</strong>
+        Sequenciamento por síntese utilizado pela plataforma Illumina.
+        Em cada ciclo, um nucleotídeo marcado é incorporado e o sinal
+        fluorescente registrado permite identificar a base correspondente.
+    </figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO13_END -->
+
+<p>Imagine uma molécula sendo lida ao longo dos ciclos:</p>
+<p>Ciclo 1 → A</p>
+<p>Ciclo 2 → C</p>
+<p>Ciclo 3 → G</p>
+<p>Ciclo 4 → T</p>
+<p>Ciclo 5 → T</p>
+<p>Ao final, obtemos:</p>
+<p><code>ACGTT</code></p>
+<p>Na realidade, o ponto fundamental é que milhões de moléculas estão passando por esse processo simultaneamente.</p>
+<p>O sistema captura imagens ou sinais de uma enorme quantidade de posições e transforma essas observações em sequências.</p>
+<p>É isso que produz a extraordinária capacidade de geração de dados da plataforma.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s14">
+  <div class="lesson-number">14</div>
+  <div class="lesson-copy">
+    <h3>Clusters E Amplificação Local</h3>
+
+
+
+
+
+
+
+    <p>Em muitos sistemas Illumina, uma única molécula não produz sinal fluorescente suficientemente intenso para ser detectada de forma robusta.</p>
+<p>Por isso, moléculas ligadas à superfície da flow cell são amplificadas localmente, gerando populações clonais chamadas <strong>clusters</strong>.</p>
+<p>Cada cluster contém múltiplas cópias derivadas de uma molécula inicial.</p>
+<p>Quando um nucleotídeo é incorporado, todas ou grande parte dessas cópias produzem sinais correspondentes.</p>
+<p>Isso aumenta a intensidade observada pelo sistema.</p>
+<p>O sequenciador acompanha milhares ou milhões desses clusters simultaneamente.</p>
+<p>Durante cada ciclo, ele precisa identificar a base mais provável em cada posição.</p>
+<p>Ao longo de centenas de ciclos, isso resulta em milhões de reads.</p>
+<hr>
+  </div>
+</section>
+  </div>
+  <section class="checkpoint-box" id="checkpoint1">
+    <div class="checkpoint-head">
+      <div><span>VERIFICAÇÃO DE APRENDIZAGEM</span><h3>Checkpoint da unidade</h3>
+      <p>É necessário acertar as 3 questões para liberar a unidade seguinte.</p></div>
+      <div class="checkpoint-state" id="cpState1">Pendente</div>
+    </div>
+    <div class="checkpoint-stage" id="checkpointStage1"></div>
+  </section>
+</article>
+<article class="course-unit" id="unit2" data-unit="2">
+  <header class="unit-header">
+    <div>
+      <span class="unit-overline">UNIDADE 03 · SEÇÕES 15–23</span>
+      <h2>Comprimento e arquitetura das reads</h2>
+      <p>Single-end, paired-end, short reads e long reads.</p>
+    </div>
+    <div class="unit-status" id="unitStatus2">Bloqueada</div>
+  </header>
+  <div class="unit-index">
+    <strong>Nesta unidade</strong>
+    <div><a href="#s15" data-section="15">15. O Que Significa 150 Bp?</a><a href="#s16" data-section="16">16. Single-End</a><a href="#s17" data-section="17">17. Paired-End</a><a href="#s18" data-section="18">18. Limitações Das Short Reads</a><a href="#s19" data-section="19">19. Terceira Geração E Long Reads</a><a href="#s20" data-section="20">20. Pacbio</a><a href="#s21" data-section="21">21. Por Que Hifi É Importante?</a><a href="#s22" data-section="22">22. Oxford Nanopore</a><a href="#s23" data-section="23">23. Do Sinal Elétrico À Sequência</a></div>
+  </div>
+  <div class="unit-content">
+    
+<section class="lesson-section" id="s15">
+  <div class="lesson-number">15</div>
+  <div class="lesson-copy">
+    <h3>O Que Significa 150 Bp?</h3>
+
+<!-- FIGURA_SECAO14_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao14_clusters.png"
+alt="Amplificação local formando clusters na flow cell Illumina"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura 10.</strong>
+Representação da amplificação local em uma flow cell Illumina.
+Cada cluster corresponde a centenas ou milhares de cópias de uma
+única molécula de DNA, aumentando a intensidade do sinal
+fluorescente detectado durante cada ciclo de sequenciamento.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO14_END -->
+    <p>O comprimento de uma read é frequentemente expresso em <strong>base pairs</strong>, abreviado como bp.</p>
+<p>Quando alguém diz que um sequenciamento possui reads de 150 bp, significa que cada leitura contém aproximadamente 150 posições de bases.</p>
+<p>Por exemplo:</p>
+<p><code>ACGT...</code></p>
+<p>até completar cerca de 150 bases.</p>
+<p>Embora utilizemos “bp” rotineiramente para comprimento de reads, cada read individual é representada como uma sequência linear de bases. O termo permanece extremamente comum no contexto prático de sequenciamento.</p>
+<p>Também podemos encontrar unidades maiores.</p>
+<p>1 kb corresponde aproximadamente a 1.000 bases.</p>
+<p>1 Mb corresponde aproximadamente a 1 milhão de bases.</p>
+<p>1 Gb corresponde aproximadamente a 1 bilhão de bases.</p>
+<p>Essas unidades serão importantes posteriormente quando discutirmos throughput e cobertura.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s16">
+  <div class="lesson-number">16</div>
+  <div class="lesson-copy">
+    <h3>Single-End</h3>
+    <p>Em um experimento <strong>single-end</strong>, apenas uma extremidade do fragmento é sequenciada.</p>
+<p>Suponha que a biblioteca contenha um fragmento de 400 bases.</p>
+<p>Se realizarmos uma corrida single-end de 150 bp, o equipamento poderá produzir uma read correspondente a aproximadamente 150 bases a partir de uma das extremidades.</p>
+<p>
+<!-- FIGURA_SINGLE_END_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao16_single_end.png"
+alt="Representação conceitual do sequenciamento Single-End"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+No sequenciamento <em>single-end</em>, apenas uma extremidade
+do fragmento é lida, produzindo uma única read para cada
+fragmento da biblioteca.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SINGLE_END_END -->
+
+
+Teríamos algo conceitualmente assim:</p>
+<p><code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code></p>
+<p>A informação obtida representa apenas uma direção do fragmento.</p>
+<p>Single-end pode ser adequado para determinadas aplicações, especialmente quando a informação adicional fornecida por uma segunda extremidade não é necessária.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s17">
+  <div class="lesson-number">17</div>
+  <div class="lesson-copy">
+    <h3>Paired-End</h3>
+    <p>Em sequenciamento <strong>paired-end</strong>, o mesmo fragmento é lido a partir das duas extremidades.</p>
+<p>Uma corrida descrita como:</p>
+<p><strong>2 × 150 bp</strong></p>
+<p>significa que são produzidas duas leituras de aproximadamente 150 bases para cada fragmento considerado.</p>
+<p>Temos:</p>
+<p><strong>Read 1 = R1</strong></p>
+<p>e</p>
+<p><strong>Read 2 = R2
+
+
+<!-- FIGURA_PAIRED_END_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao17_paired_end.png"
+alt="Representação conceitual do sequenciamento paired-end"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+No sequenciamento <em>paired-end</em>, o mesmo fragmento de DNA
+é lido pelas duas extremidades, gerando duas reads relacionadas:
+Read 1 (R1) e Read 2 (R2).
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_PAIRED_END_END -->
+</strong></p>
+<p>É importante compreender que 2 × 150 bp não significa necessariamente que o fragmento possui 300 bases.</p>
+<p>Imagine um fragmento de 500 bp.</p>
+<p>A primeira leitura cobre aproximadamente os primeiros 150 bp.</p>
+<p>A segunda leitura cobre aproximadamente 150 bp a partir da outra extremidade.</p>
+<p>Entre as duas pode existir uma região central não diretamente observada.</p>
+<p>Representação conceitual:</p>
+<p><code>R1 &gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt; &lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt; R2</code></p>
+<p>Se o fragmento for curto, entretanto, R1 e R2 podem até se sobrepor.</p>
+<p>Essa informação de pares é útil porque sabemos que as duas reads vieram do mesmo fragmento original. Isso auxilia em alinhamento, montagem, detecção de inserções e outras análises.</p>
+<p>Por isso, em um projeto paired-end normalmente encontramos dois arquivos:</p>
+<p><code>amostra_R1.fastq.gz</code></p>
+<p><code>amostra_R2.fastq.gz</code></p>
+<p>Esses arquivos não devem ser tratados como conjuntos completamente independentes. Existe uma relação entre cada read em R1 e sua read correspondente em R2.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s18">
+  <div class="lesson-number">18</div>
+  <div class="lesson-copy">
+    <h3>Limitações Das Short Reads</h3>
+
+
+<!-- FIGURA_SECAO19_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao19_limitacoes_short_reads.png"
+alt="Limitações das short reads em regiões repetitivas"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+Em regiões repetitivas, uma short read pode alinhar igualmente bem em diferentes posições do genoma. Como ela contém pouca informação contextual, torna-se difícil determinar sua origem exata, comprometendo etapas como alinhamento, montagem e identificação de variantes estruturais.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO19_END -->
+
+    <p>Short reads possuem várias vantagens: são produzidas em grande quantidade, apresentam elevada precisão em muitas plataformas e contam com um ecossistema bioinformático extremamente desenvolvido.</p>
+<p>Entretanto, seu pequeno comprimento também cria limitações.</p>
+<p>Imagine uma região do genoma contendo uma sequência repetitiva de 5.000 bases.</p>
+<p>Uma read de 150 bases pode estar inteiramente dentro dessa repetição.</p>
+<p>Se a mesma repetição aparecer em vários locais do genoma, pode ser impossível determinar com segurança de qual região aquela read veio.</p>
+<p>Esse problema afeta montagem e alinhamento.</p>
+<p>Outro desafio aparece em grandes variantes estruturais. Se uma alteração envolve milhares de bases, uma read muito curta enxerga apenas pequenos pedaços daquele evento.</p>
+<p>Foi justamente para resolver vários desses problemas que as tecnologias de long reads se tornaram tão importantes.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s19">
+  <div class="lesson-number">19</div>
+  <div class="lesson-copy">
+    <h3>Terceira Geração E Long Reads</h3>
+    <p>Tecnologias frequentemente classificadas como terceira geração permitem observar moléculas individuais e produzir sequências muito mais longas.</p>
+<p>As duas principais famílias são PacBio e Oxford Nanopore.
+
+
+<!-- FIGURA_TERCEIRA_GERACAO_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao20_terceira_geracao.png"
+alt="Comparação entre tecnologias de terceira geração e long reads"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+Representação das principais tecnologias de terceira geração de sequenciamento, incluindo PacBio e Oxford Nanopore, capazes de produzir leituras longas de moléculas individuais.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_TERCEIRA_GERACAO_END -->
+</p>
+<p>Enquanto uma read Illumina típica pode ter cerca de 150 bp, long reads frequentemente possuem milhares ou dezenas de milhares de bases.</p>
+<p>Em determinadas condições, podem ultrapassar centenas de milhares de bases.</p>
+<p>Isso muda profundamente o tipo de informação disponível.</p>
+<p>Uma short read pode mostrar apenas um pequeno trecho de uma região repetitiva.</p>
+<p>Uma long read pode começar antes da repetição, atravessá-la completamente e terminar em uma região única depois dela.</p>
+<p>Assim, ela fornece contexto estrutural.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s20">
+  <div class="lesson-number">20</div>
+  <div class="lesson-copy">
+    <h3>Pacbio</h3>
+    <p>A PacBio utiliza uma tecnologia conhecida como <strong>Single Molecule Real-Time sequencing</strong>, ou SMRT.</p>
+<p>Nesse sistema, a atividade de uma DNA polimerase pode ser observada enquanto a molécula é sintetizada.</p>
+<p>
+<!-- FIGURA_PACBIO_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao21_pacbio.png"
+alt="Tecnologia PacBio SMRT"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+Funcionamento simplificado da tecnologia
+<strong>Single Molecule Real-Time (SMRT)</strong>,
+na qual uma DNA polimerase é observada em tempo
+real enquanto sintetiza uma única molécula de DNA.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_PACBIO_END -->
+
+
+A principal característica moderna que tornou a plataforma especialmente importante é a geração das chamadas <strong>HiFi reads</strong>.</p>
+<p>O objetivo das HiFi reads é combinar duas características historicamente difíceis de obter simultaneamente:</p>
+<p><strong>comprimento elevado e alta precisão.</strong></p>
+<p>Uma estratégia fundamental envolve moléculas circularizadas.</p>
+<p>A polimerase pode percorrer repetidamente a mesma região, gerando múltiplas observações do mesmo fragmento.</p>
+<p>Essas observações podem ser combinadas computacionalmente para construir uma sequência consenso.</p>
+<p>Se em uma passagem determinado nucleotídeo foi interpretado incorretamente, mas várias outras passagens produziram a mesma base correta, o consenso consegue aumentar significativamente a confiança da sequência final.</p>
+<p>Essa é a lógica central por trás das HiFi reads.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s21">
+  <div class="lesson-number">21</div>
+  <div class="lesson-copy">
+    <h3>Por Que Hifi É Importante?</h3>
+    <p>Em sequenciamento, comprimento e precisão são duas propriedades extremamente importantes.</p>
+<p>Long reads resolvem problemas estruturais, mas erros elevados podem dificultar análises de variantes pequenas.</p>
+<p>Reads muito precisas facilitam identificação de SNPs e pequenas inserções ou deleções, mas reads muito curtas podem não resolver regiões repetitivas.</p>
+<p>HiFi surgiu como uma solução capaz de oferecer reads longas e altamente precisas.
+
+
+<!-- FIGURA_SECAO22_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao22_hifi.png"
+alt="HiFi reads: combinação de long reads com alta precisão"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+As <strong>HiFi reads</strong> combinam duas características historicamente difíceis de obter simultaneamente: leituras longas e elevada precisão. Essa combinação amplia a capacidade de resolver regiões complexas do genoma sem comprometer a qualidade das bases determinadas.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO22_END -->
+</p>
+<p>Por isso, a tecnologia se tornou particularmente relevante para:</p>
+<p>montagem de genomas, reconstrução de haplótipos, análise de variantes estruturais, genomas diploides complexos e transcriptômica de isoformas completas.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s22">
+  <div class="lesson-number">22</div>
+  <div class="lesson-copy">
+    <h3>Oxford Nanopore</h3>
+    <p>Oxford Nanopore utiliza um princípio completamente diferente.</p>
+<p>Em vez de acompanhar síntese por fluorescência, a tecnologia mede alterações de corrente elétrica enquanto uma molécula atravessa um nanoporo.</p>
+<p>Um nanoporo pode ser entendido como uma estrutura extremamente pequena inserida em uma membrana.
+
+
+<!-- FIGURA_SECAO24_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao24_oxford_nanopore.png"
+alt="Funcionamento simplificado do sequenciamento por Oxford Nanopore"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+Esquema simplificado do sequenciamento por <strong>Oxford Nanopore</strong>. À medida que uma molécula de DNA ou RNA atravessa um nanoporo presente em uma membrana, diferentes combinações de nucleotídeos provocam alterações características na corrente elétrica. O equipamento registra continuamente essas variações, que posteriormente são interpretadas por algoritmos de <em>basecalling</em> para reconstruir a sequência de bases.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO24_END -->
+</p>
+<p>Quando determinada diferença de potencial é aplicada, existe fluxo de corrente através desse poro.</p>
+<p>À medida que DNA ou RNA atravessa a região sensível, diferentes combinações de bases alteram o comportamento da corrente.</p>
+<p>O equipamento registra essas variações continuamente.</p>
+<p>Ou seja, o dado original não é uma sequência de letras.</p>
+<p>O dado original é um sinal elétrico.</p>
+<p>Esse sinal precisa ser interpretado por software.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s23">
+  <div class="lesson-number">23</div>
+  <div class="lesson-copy">
+    <h3>Do Sinal Elétrico À Sequência</h3>
+    <p>Imagine uma série de variações de corrente ao longo do tempo.</p>
+<p>O sistema registra algo que conceitualmente poderia ser representado como uma curva.</p>
+<p>Cada trecho dessa curva contém informação sobre a molécula que está atravessando o poro.
+
+
+<!-- FIGURA_SECAO25_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao25_sinal_eletrico.png"
+alt="Conversão do sinal elétrico em sequência de bases"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+No sequenciamento por Oxford Nanopore, o equipamento registra uma série temporal de variações de corrente elétrica enquanto a molécula atravessa o nanoporo. Algoritmos de <em>basecalling</em> analisam esse sinal contínuo para inferir a sequência mais provável de nucleotídeos.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO25_END -->
+</p>
+<p>Um algoritmo de base calling analisa o sinal e determina qual sequência de bases é mais provável.</p>
+<p>O fluxo é aproximadamente:</p>
+<p><strong>molécula → corrente elétrica → sinal digital → basecaller → sequência</strong></p>
+<p>Esse exemplo deixa muito claro por que o sequenciador não “lê letras”.</p>
+<p>Ele registra um fenômeno físico e depois utiliza computação para inferir a sequência.</p>
+<hr>
+  </div>
+</section>
+  </div>
+  <section class="checkpoint-box" id="checkpoint2">
+    <div class="checkpoint-head">
+      <div><span>VERIFICAÇÃO DE APRENDIZAGEM</span><h3>Checkpoint da unidade</h3>
+      <p>É necessário acertar as 3 questões para liberar a unidade seguinte.</p></div>
+      <div class="checkpoint-state" id="cpState2">Pendente</div>
+    </div>
+    <div class="checkpoint-stage" id="checkpointStage2"></div>
+  </section>
+</article>
+<article class="course-unit" id="unit3" data-unit="3">
+  <header class="unit-header">
+    <div>
+      <span class="unit-overline">UNIDADE 04 · SEÇÕES 24–28</span>
+      <h2>Do sinal à qualidade</h2>
+      <p>Base calling, erros, Phred e demultiplexação.</p>
+    </div>
+    <div class="unit-status" id="unitStatus3">Bloqueada</div>
+  </header>
+  <div class="unit-index">
+    <strong>Nesta unidade</strong>
+    <div><a href="#s24" data-section="24">24. O Que É Base Calling?</a><a href="#s25" data-section="25">25. Erros De Sequenciamento</a><a href="#s26" data-section="26">26. Qualidade Phred</a><a href="#s27" data-section="27">27. Qualidade Não É Garantia Absoluta</a><a href="#s28" data-section="28">28. O Que Acontece Depois Do Base Calling?</a></div>
+  </div>
+  <div class="unit-content">
+    
+<section class="lesson-section" id="s24">
+  <div class="lesson-number">24</div>
+  <div class="lesson-copy">
+    <h3>O Que É Base Calling?</h3>
+    <p>O termo <strong>base calling</strong> significa determinar quais bases correspondem ao sinal observado.</p>
+<p>É uma etapa central em praticamente todas as tecnologias de sequenciamento.
+
+
+<!-- FIGURA_BASECALLING_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao24_basecalling.png"
+alt="Conversão do sinal elétrico em sequência por basecalling"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+Durante o <em>basecalling</em>, algoritmos analisam continuamente o sinal gerado pelo sequenciador e estimam qual sequência de nucleotídeos explica melhor aquele padrão observado. Além da base mais provável, também é calculada uma medida de confiança para cada posição da sequência.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_BASECALLING_END -->
+</p>
+<p>Podemos imaginar:</p>
+<p>Sinal 1 → A</p>
+<p>Sinal 2 → C</p>
+<p>Sinal 3 → G</p>
+<p>Sinal 4 → T</p>
+<p>Ao final:</p>
+<p><code>ACGT</code></p>
+<p>Entretanto, essa interpretação não é absolutamente perfeita.</p>
+<p>Algumas posições são muito claras.</p>
+<p>Outras apresentam maior incerteza.</p>
+<p>Por isso, além de determinar qual base provavelmente está presente, o software normalmente calcula uma medida de confiança.</p>
+<p>Essa informação aparece posteriormente como qualidade.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s25">
+  <div class="lesson-number">25</div>
+  <div class="lesson-copy">
+    <h3>Erros De Sequenciamento</h3>
+    <p>Nenhuma tecnologia é absolutamente perfeita.</p>
+<p>Durante o processo podem ocorrer chamadas incorretas.</p>
+<p>Imagine que a molécula verdadeira contenha:</p>
+<p><code>ACGTTGCA</code></p>
+<p>Mas o sistema produza:</p>
+<p><code>ACGTCGCA</code></p>
+<p>Uma base foi interpretada incorretamente.</p>
+<p>Esse é um erro de sequenciamento.</p>
+<p>Também podem ocorrer inserções ou deleções dependendo da plataforma e do contexto.</p>
+<p>O perfil de erro varia entre tecnologias.</p>
+<p>Conhecer esses perfis é importante porque diferentes pipelines são desenvolvidos considerando características específicas dos dados.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s26">
+  <div class="lesson-number">26</div>
+  <div class="lesson-copy">
+    <h3>Qualidade Phred</h3>
+    <p>Como o software possui diferentes níveis de confiança para cada base, é necessário representar essa incerteza.
+
+
+<!-- FIGURA_PHRED_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao25_phred.png"
+alt="Escala de qualidade Phred"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+Representação da escala de qualidade <strong>Phred (Q-score)</strong>.
+Quanto maior o valor de Q, menor é a probabilidade estimada de erro durante o processo de <em>base calling</em> e maior é a confiança na base determinada.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_PHRED_END -->
+</p>
+<p>Uma das escalas mais utilizadas é o <strong>Phred Quality Score</strong>, ou Q-score.</p>
+<p>A relação matemática é:</p>
+<p><strong>Q = -10 log10(Perro)</strong></p>
+<p>onde <code>Perro</code> representa a probabilidade estimada de que a chamada esteja errada.</p>
+<p>Não é necessário memorizar a fórmula imediatamente, mas é importante entender sua interpretação.</p>
+<p>Q10 representa aproximadamente uma probabilidade de erro de 10%.</p>
+<p>Q20 representa aproximadamente 1%.</p>
+<p>Q30 representa aproximadamente 0,1%.</p>
+<p>Q40 representa aproximadamente 0,01%.</p>
+<p>Isso significa que:</p>
+<p>Q20 ≈ 99% de precisão estimada.</p>
+<p>Q30 ≈ 99,9%.</p>
+<p>Q40 ≈ 99,99%.</p>
+<p>Como a escala é logarítmica, uma diferença de 10 unidades representa aproximadamente uma redução de dez vezes na probabilidade de erro.</p>
+<p>Portanto, Q30 não é apenas “um pouco melhor” que Q20.</p>
+<p>Ele representa uma diferença importante na probabilidade estimada de erro.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s27">
+  <div class="lesson-number">27</div>
+  <div class="lesson-copy">
+    <h3>Qualidade Não É Garantia Absoluta</h3>
+    <p>O Phred score representa uma estimativa de confiança.</p>
+<p>Isso não significa que toda base Q30 esteja obrigatoriamente correta.</p>
+<p>Se tivermos milhares ou milhões de bases Q30, algumas ainda estarão erradas.</p>
+<p>A interpretação correta é probabilística.</p>
+<p>Uma base Q30 possui uma probabilidade estimada de erro de aproximadamente 1 em 1.000.</p>
+<p>Esse conceito é particularmente importante quando trabalhamos com milhões ou bilhões de posições.</p>
+<p>Mesmo taxas aparentemente pequenas podem resultar em um número considerável de erros quando o volume de dados é enorme.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s28">
+  <div class="lesson-number">28</div>
+  <div class="lesson-copy">
+    <h3>O Que Acontece Depois Do Base Calling?</h3>
+    <p>Depois que o sinal foi convertido em bases, ainda existe outra questão.</p>
+<p>Se múltiplas amostras foram sequenciadas juntas, é necessário determinar a qual amostra cada read pertence.</p>
+<p>É aqui que entram os índices e barcodes introduzidos durante a preparação da biblioteca.</p>
+<p>O software identifica esses códigos e separa as reads.</p>
+<p>Esse é o processo de demultiplexação.
+
+
+<!-- FIGURA_SECAO27_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao27_basecalling_pipeline.png"
+alt="Pipeline após o base calling e demultiplexação"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+Após o <em>base calling</em>, as sequências ainda passam pela etapa de
+<strong>demultiplexação</strong>, na qual os índices (barcodes) são utilizados
+para separar as reads pertencentes a cada amostra da corrida de
+sequenciamento. O resultado é um conjunto independente de arquivos
+FASTQ para cada amostra analisada.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO27_END -->
+</p>
+<p>Imagine:</p>
+<p>Corrida completa:</p>
+<p>A1, B1, C1, A2, C2, B2, A3...</p>
+<p>Após demultiplexação:</p>
+<p>Amostra A → A1, A2, A3...</p>
+<p>Amostra B → B1, B2...</p>
+<p>Amostra C → C1, C2...</p>
+<p>O resultado pode ser um conjunto independente de arquivos para cada amostra.</p>
+<hr>
+  </div>
+</section>
+  </div>
+  <section class="checkpoint-box" id="checkpoint3">
+    <div class="checkpoint-head">
+      <div><span>VERIFICAÇÃO DE APRENDIZAGEM</span><h3>Checkpoint da unidade</h3>
+      <p>É necessário acertar as 3 questões para liberar a unidade seguinte.</p></div>
+      <div class="checkpoint-state" id="cpState3">Pendente</div>
+    </div>
+    <div class="checkpoint-stage" id="checkpointStage3"></div>
+  </section>
+</article>
+<article class="course-unit" id="unit4" data-unit="4">
+  <header class="unit-header">
+    <div>
+      <span class="unit-overline">UNIDADE 05 · SEÇÕES 29–42</span>
+      <h2>FASTQ e formatos do instrumento</h2>
+      <p>FASTQ, FASTA, BCL, POD5, BAM e fluxos de plataforma.</p>
+    </div>
+    <div class="unit-status" id="unitStatus4">Bloqueada</div>
+  </header>
+  <div class="unit-index">
+    <strong>Nesta unidade</strong>
+    <div><a href="#s29" data-section="29">29. Chegamos Ao Fastq</a><a href="#s30" data-section="30">30. Primeira Linha Do Fastq</a><a href="#s31" data-section="31">31. Segunda Linha Do Fastq</a><a href="#s32" data-section="32">32. Terceira Linha</a><a href="#s33" data-section="33">33. Quarta Linha</a><a href="#s34" data-section="34">34. Por Que Não Escrever Os Números Diretamente?</a><a href="#s35" data-section="35">35. Fasta E Fastq Não São A Mesma Coisa</a><a href="#s36" data-section="36">36. Fastq.Gz</a><a href="#s37" data-section="37">37. Arquivos R1 E R2</a><a href="#s38" data-section="38">38. O Fastq É O Primeiro Arquivo Do Sequenciador?</a><a href="#s39" data-section="39">39. Fluxo Illumina</a><a href="#s40" data-section="40">40. Fluxo Oxford Nanopore</a><a href="#s41" data-section="41">41. Fluxo Pacbio</a><a href="#s42" data-section="42">42. Bam Não Significa Obrigatoriamente &quot;Alinhado&quot;</a></div>
+  </div>
+  <div class="unit-content">
+    
+<section class="lesson-section" id="s29">
+  <div class="lesson-number">29</div>
+  <div class="lesson-copy">
+    <h3>Chegamos Ao Fastq</h3>
+    <p>Depois de todo esse caminho, finalmente chegamos ao formato mais conhecido por quem trabalha com bioinformática de sequenciamento.</p>
+<p>O FASTQ é um arquivo de texto que armazena duas informações fundamentais:</p>
+<p><strong>a sequência da read e a qualidade associada a cada posição.</strong></p>
+<p>Esse formato se tornou um dos principais pontos de entrada para pipelines de análise.
+
+
+<!-- FIGURA_SECAO29_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao29_fastq.png"
+alt="Estrutura de um arquivo FASTQ"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+Exemplo simplificado da estrutura de um arquivo <strong>FASTQ</strong>.
+Cada registro é composto por quatro linhas: identificador da read,
+sequência de nucleotídeos, separador (<code>+</code>) e a string de
+qualidade (Phred) correspondente a cada base da sequência.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO29_END -->
+
+
+
+
+</p>
+<p>Um registro FASTQ convencional possui quatro linhas.</p>
+<p>Exemplo:</p>
+<p><code>@READ_001</code></p>
+<p><code>ACGTTGCA</code></p>
+<p><code>+</code></p>
+<p><code>IIIIIIII</code></p>
+<p>Cada conjunto dessas quatro linhas representa uma read.</p>
+<p>Se um arquivo possuir 10 milhões de reads, haverá aproximadamente 40 milhões de linhas, desconsiderando variações de formatação.</p>
+<p>Isso ajuda a compreender por que arquivos FASTQ podem se tornar enormes.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s30">
+  <div class="lesson-number">30</div>
+  <div class="lesson-copy">
+    <h3>Primeira Linha Do Fastq</h3>
+    <p>A primeira linha começa com:</p>
+<p><code>@</code></p>
+<p>Depois vem o identificador da read.</p>
+<p>Por exemplo:</p>
+<p><code>@READ_001</code></p>
+
+
+<!-- FIGURA_SECAO30_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao30_primeira_linha_fastq.png"
+alt="Primeira linha do FASTQ"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+
+A primeira linha do FASTQ contém o identificador da read.
+Em arquivos reais esse identificador pode conter informações da
+corrida, instrumento, lane, posição, read e índices.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO30_END -->
+
+<p>Em dados reais, esse identificador pode ser muito mais complexo.</p>
+<p>Dependendo da plataforma, ele pode conter informações relacionadas à corrida, instrumento, posição da leitura, par da read ou outros metadados.</p>
+<p>Não é necessário interpretar todo identificador em um módulo introdutório.</p>
+<p>O importante é entender que ele serve para identificar aquela leitura.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s31">
+  <div class="lesson-number">31</div>
+  <div class="lesson-copy">
+    <h3>Segunda Linha Do Fastq</h3>
+    <p>A segunda linha contém a sequência.</p>
+<p>Exemplo:</p>
+<p><code>ACGTTGCA</code></p>
+
+
+<!-- FIGURA_SECAO31_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao31_segunda_linha_fastq.png"
+alt="Segunda linha do FASTQ"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+
+A segunda linha de um registro FASTQ contém a sequência de bases
+inferida durante o processo de <em>base calling</em>. Normalmente
+são observadas as bases A, C, G e T, podendo ocorrer a letra
+<strong>N</strong> quando uma posição não pode ser determinada com
+confiança.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO31_END -->
+
+<p>Aqui aparecem as bases inferidas durante o base calling.</p>
+<p>Podemos encontrar:</p>
+<p>A</p>
+<p>C</p>
+<p>G</p>
+<p>T</p>
+<p>e eventualmente N.</p>
+<p>A letra N indica que a posição não pôde ser determinada de maneira adequada ou foi representada como base ambígua.</p>
+<p>Isso não significa que “N” seja uma quinta base do DNA.</p>
+<p>Significa apenas:</p>
+<p><strong>base desconhecida ou não determinada.</strong></p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s32">
+  <div class="lesson-number">32</div>
+  <div class="lesson-copy">
+    <h3>Terceira Linha</h3>
+    <p>A terceira linha normalmente começa com:</p>
+<p><code>+</code></p>
+
+
+<!-- FIGURA_SECAO32_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao32_terceira_linha_fastq.png"
+alt="Terceira linha de um registro FASTQ"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+
+A terceira linha do FASTQ é representada pelo caractere
+<code>+</code>. Ela marca o início da seção de qualidade e separa
+a sequência de nucleotídeos da string de qualidade correspondente.
+Em alguns formatos antigos, essa linha podia repetir o identificador
+da read, mas atualmente normalmente contém apenas o símbolo
+<code>+</code>.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO32_END -->
+
+<p>Ela funciona como separador entre a sequência e a qualidade.</p>
+<p>Em muitos arquivos, essa linha contém apenas o símbolo +.</p>
+<p>Em outros formatos históricos ou implementações, pode repetir informações do identificador.</p>
+<p>Para compreender FASTQ, basta saber que ela marca o início da seção de qualidade.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s33">
+  <div class="lesson-number">33</div>
+  <div class="lesson-copy">
+    <h3>Quarta Linha</h3>
+    <p>A quarta linha contém a qualidade de cada base.</p>
+<p>Exemplo:</p>
+<p><code>IIIIIIII</code></p>
+
+
+<!-- FIGURA_SECAO33_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao33_quarta_linha_fastq.png"
+alt="Quarta linha do FASTQ"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+
+A quarta linha de um registro FASTQ contém a qualidade de cada base da
+sequência. Cada caractere representa um valor de qualidade (Phred),
+codificado em ASCII, e corresponde exatamente à base na mesma posição da
+segunda linha.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO33_END -->
+
+<p>Cada caractere corresponde a uma posição da sequência.</p>
+<p>Se a sequência possui oito bases, a linha de qualidade deve possuir oito caracteres correspondentes.</p>
+<p>Portanto:</p>
+<p>Sequência:</p>
+<p><code>A C G T T G C A</code></p>
+<p>Qualidade:</p>
+<p><code>I I I I I I I I</code></p>
+<p>Cada caractere codifica um valor de qualidade.</p>
+<p>Esses caracteres não representam outras bases.</p>
+<p>Eles representam números convertidos para caracteres ASCII.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s34">
+  <div class="lesson-number">34</div>
+  <div class="lesson-copy">
+    <h3>Por Que Não Escrever Os Números Diretamente?</h3>
+    <p>Seria possível imaginar um formato como:</p>
+<p><code>40 40 39 38 37 40 40 39</code></p>
+<p>Mas isso ocuparia mais espaço e exigiria separadores.</p>
+<p>FASTQ utiliza uma codificação compacta.</p>
+<p>Em muitos arquivos modernos encontramos o padrão conhecido como <strong>Phred+33</strong>.</p>
+<p>O valor de qualidade é convertido em um caractere de acordo com a tabela ASCII.</p>
+<p>Por isso vemos caracteres como:</p>
+<p><code>IIIIHHHFFF</code></p>
+<p>em vez de uma sequência explícita de números.</p>
+<p>Programas de bioinformática interpretam esses símbolos automaticamente.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s35">
+  <div class="lesson-number">35</div>
+  <div class="lesson-copy">
+    <h3>Fasta E Fastq Não São A Mesma Coisa</h3>
+    <p>FASTA é outro formato extremamente comum.</p>
+<p>Um registro FASTA pode ser:</p>
+<p><code>&gt;sequence_1</code></p>
+<p><code>ACGTTGCA</code></p>
+<p>Ele contém basicamente um identificador e uma sequência.</p>
+<p>FASTQ adiciona a informação de qualidade.</p>
+<p>FASTQ:</p>
+<p><code>@sequence_1</code></p>
+<p><code>ACGTTGCA</code></p>
+<p><code>+</code></p>
+<p><code>IIIIIIII</code></p>
+<p>Portanto:</p>
+<p><strong>FASTA = sequência</strong></p>
+<p><strong>FASTQ = sequência + qualidade</strong></p>
+<p>Essa diferença é fundamental.</p>
+<p>Se queremos realizar controle de qualidade baseado nos Q-scores originais, precisamos trabalhar com FASTQ ou outro formato que preserve essa informação.</p>
+<p>Ao converter FASTQ para FASTA, a qualidade por base é perdida.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s36">
+  <div class="lesson-number">36</div>
+  <div class="lesson-copy">
+    <h3>Fastq.Gz</h3>
+    <p>Arquivos de sequenciamento podem ser gigantescos.</p>
+<p>Um único experimento pode produzir dezenas, centenas ou milhares de gigabytes.</p>
+<p>Por isso, FASTQ costuma ser comprimido com gzip.</p>
+<p>Assim:</p>
+<p><code>sample.fastq</code></p>
+<p>pode se tornar:</p>
+<p><code>sample.fastq.gz</code></p>
+<p>O conteúdo lógico continua sendo FASTQ.</p>
+<p>O sufixo <code>.gz</code> apenas informa que o arquivo foi comprimido.</p>
+<p>Uma vantagem importante é que muitas ferramentas modernas conseguem ler <code>.fastq.gz</code> diretamente.</p>
+<p>Não é necessário descompactar manualmente o arquivo antes de cada análise.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s37">
+  <div class="lesson-number">37</div>
+  <div class="lesson-copy">
+    <h3>Arquivos R1 E R2</h3>
+    <p>Em dados paired-end, é comum encontrar:</p>
+<p><code>sample_R1.fastq.gz</code></p>
+<p><code>sample_R2.fastq.gz</code></p>
+<p>R1 contém a primeira leitura dos fragmentos.</p>
+<p>R2 contém a leitura correspondente realizada a partir da outra extremidade.</p>
+<p>A associação entre pares deve ser preservada.</p>
+<p>Se a read número 1 de R1 pertence a determinado fragmento, a read correspondente em R2 representa a outra extremidade daquele mesmo fragmento.</p>
+<p>Ferramentas de alinhamento e montagem utilizam essa informação.</p>
+<p>Por isso, procedimentos que removem reads apenas de um arquivo sem manter sincronização podem criar problemas.</p>
+<p>Ferramentas de controle de qualidade paired-end normalmente possuem mecanismos específicos para preservar os pares.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s38">
+  <div class="lesson-number">38</div>
+  <div class="lesson-copy">
+    <h3>O Fastq É O Primeiro Arquivo Do Sequenciador?</h3>
+    <p>Nem sempre.</p>
+<p>Essa é uma distinção importante.</p>
+<p>FASTQ é frequentemente o primeiro arquivo que chega ao bioinformata, mas isso não significa que ele seja sempre o primeiro arquivo produzido pelo instrumento.</p>
+<p>Cada plataforma possui formatos internos ou próximos do sinal bruto.</p>
+<p>Na Illumina, arquivos BCL podem representar chamadas de bases geradas durante a corrida antes da conversão e demultiplexação para FASTQ.</p>
+<p>Na Oxford Nanopore, POD5 pode armazenar o sinal elétrico bruto detectado pelo equipamento.</p>
+<p>Na PacBio, BAM é utilizado extensivamente para representar reads e informações adicionais.</p>
+<p>Portanto, o FASTQ pode ser visto como uma representação padronizada e conveniente para muitas análises, mas existe um universo de dados anterior a ele.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s39">
+  <div class="lesson-number">39</div>
+  <div class="lesson-copy">
+    <h3>Fluxo Illumina</h3>
+    <p>Um fluxo simplificado pode ser imaginado assim:</p>
+<p><strong>biblioteca → flow cell → ciclos de síntese → sinais → base calling → BCL → demultiplexação → FASTQ</strong></p>
+
+
+<!-- FIGURA_SECAO39_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao39_fluxo_illumina.png"
+alt="Fluxo completo do sequenciamento Illumina"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+
+Fluxo simplificado do sequenciamento Illumina, desde a preparação
+da biblioteca até a geração dos arquivos FASTQ. Cada etapa influencia
+a qualidade final dos dados e pode impactar diretamente as análises
+bioinformáticas subsequentes.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO39_END -->
+
+<p>O bioinformata muitas vezes recebe apenas a última parte.</p>
+<p>Porém, o arquivo FASTQ carrega consequências de todas as etapas anteriores.</p>
+<p>Se ocorreu baixa qualidade em determinados ciclos, isso aparecerá nos Q-scores.</p>
+<p>Se adaptadores foram sequenciados, eles aparecerão nas reads.</p>
+<p>Se uma biblioteca apresentou composição anormal, isso poderá aparecer no conteúdo de bases ou GC.</p>
+<p>Por isso, compreender a origem dos dados facilita muito a interpretação de relatórios do FastQC.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s40">
+  <div class="lesson-number">40</div>
+  <div class="lesson-copy">
+    <h3>Fluxo Oxford Nanopore</h3>
+    <p>Um fluxo simplificado para Nanopore pode ser:</p>
+<p><strong>molécula → nanoporo → sinal elétrico → POD5 → base calling → FASTQ/BAM</strong></p>
+
+
+<!-- FIGURA_SECAO40_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao40_fluxo_nanopore.png"
+alt="Fluxo simplificado do sequenciamento Oxford Nanopore"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+
+Fluxo simplificado do sequenciamento por Oxford Nanopore. O DNA ou RNA
+atravessa um nanoporo, gerando um sinal elétrico contínuo. Esse sinal é
+interpretado pelo algoritmo de <em>basecalling</em>, que produz as sequências
+de nucleotídeos utilizadas nas análises bioinformáticas.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO40_END -->
+
+<p>POD5 representa informações muito mais próximas do sinal físico bruto.</p>
+<p>FASTQ já representa uma interpretação desse sinal.</p>
+<p>Isso é conceitualmente importante.</p>
+<p>Se o algoritmo de base calling melhorar, em determinados cenários pode ser possível voltar ao sinal bruto e realizar uma nova chamada de bases.</p>
+<p>Ou seja, o arquivo de sinal contém informação anterior à sequência final.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s41">
+  <div class="lesson-number">41</div>
+  <div class="lesson-copy">
+    <h3>Fluxo Pacbio</h3>
+    <p>Um fluxo simplificado para PacBio pode ser:</p>
+<p><strong>biblioteca → sequenciamento SMRT → observações da molécula → construção de consenso → HiFi reads → BAM/FASTQ conforme o fluxo</strong></p>
+
+
+<!-- FIGURA_SECAO41_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao41_fluxo_pacbio.png"
+alt="Fluxo simplificado do sequenciamento PacBio"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+
+Fluxo simplificado da tecnologia PacBio SMRT.
+Uma molécula de DNA circularizada é sequenciada repetidas vezes pela
+DNA polimerase. As múltiplas passagens são combinadas para produzir
+uma sequência consenso de alta precisão (HiFi read), utilizada nas
+análises bioinformáticas.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO41_END -->
+
+<p>PacBio utiliza BAM de maneira particularmente importante.</p>
+<p>Isso nos leva a uma distinção fundamental sobre esse formato.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s42">
+  <div class="lesson-number">42</div>
+  <div class="lesson-copy">
+    <h3>Bam Não Significa Obrigatoriamente &quot;Alinhado&quot;</h3>
+    <p>Muitos estudantes aprendem inicialmente um fluxo como:</p>
+<p>FASTQ → alinhamento → SAM → BAM</p>
+<p>Isso leva à falsa impressão de que todo BAM representa reads alinhadas.</p>
+<p>Não é verdade.</p>
+<p>BAM é a representação binária do formato SAM e pode armazenar diferentes tipos de registros de sequência.</p>
+<p>Existem BAM alinhados, mas também podem existir BAM contendo reads não alinhadas.</p>
+<p>PacBio é um exemplo importante porque utiliza BAM para armazenar dados de reads HiFi em contextos nos quais elas ainda não foram necessariamente alinhadas a um genoma de referência.</p>
+<p>Portanto:</p>
+<p><strong>BAM é um formato.</strong></p>
+<p>O fato de um arquivo ser BAM não determina sozinho se o conteúdo está alinhado.</p>
+<p>É necessário examinar seus registros e metadados.</p>
+<hr>
+  </div>
+</section>
+  </div>
+  <section class="checkpoint-box" id="checkpoint4">
+    <div class="checkpoint-head">
+      <div><span>VERIFICAÇÃO DE APRENDIZAGEM</span><h3>Checkpoint da unidade</h3>
+      <p>É necessário acertar as 3 questões para liberar a unidade seguinte.</p></div>
+      <div class="checkpoint-state" id="cpState4">Pendente</div>
+    </div>
+    <div class="checkpoint-stage" id="checkpointStage4"></div>
+  </section>
+</article>
+<article class="course-unit" id="unit5" data-unit="5">
+  <header class="unit-header">
+    <div>
+      <span class="unit-overline">UNIDADE 06 · SEÇÕES 43–58</span>
+      <h2>Estratégias de sequenciamento</h2>
+      <p>Long reads, montagem, cobertura, aplicações e desenho experimental.</p>
+    </div>
+    <div class="unit-status" id="unitStatus5">Bloqueada</div>
+  </header>
+  <div class="unit-index">
+    <strong>Nesta unidade</strong>
+    <div><a href="#s43" data-section="43">43. Short Reads Versus Long Reads</a><a href="#s44" data-section="44">44. Variantes Estruturais</a><a href="#s45" data-section="45">45. Phasing E Haplótipos</a><a href="#s46" data-section="46">46. Montagem De Novo</a><a href="#s47" data-section="47">47. Resequenciamento</a><a href="#s48" data-section="48">48. Cobertura E Profundidade</a><a href="#s49" data-section="49">49. Cobertura Não É Uniforme</a><a href="#s50" data-section="50">50. Throughput</a><a href="#s51" data-section="51">51. Mais Dados Não Significa Melhor Ciência</a><a href="#s52" data-section="52">52. Rna-Seq</a><a href="#s53" data-section="53">53. Metagenômica</a><a href="#s54" data-section="54">54. Amplicon Sequencing</a><a href="#s55" data-section="55">55. Whole-Genome Sequencing</a><a href="#s56" data-section="56">56. Sequenciamento Híbrido</a><a href="#s57" data-section="57">57. Como Escolher Uma Tecnologia?</a><a href="#s58" data-section="58">58. Custo Por Base Versus Custo Do Projeto</a></div>
+  </div>
+  <div class="unit-content">
+    
+<section class="lesson-section" id="s43">
+  <div class="lesson-number">43</div>
+  <div class="lesson-copy">
+    <h3>Short Reads Versus Long Reads</h3>
+    <p>A diferença mais intuitiva entre essas tecnologias é o comprimento das leituras.</p>
+<p>Illumina geralmente produz enormes quantidades de reads relativamente curtas.</p>
+<p>PacBio e Nanopore podem produzir reads muito maiores.</p>
+<p>Mas a diferença não é apenas estética.</p>
+<p>Ela altera profundamente o tipo de problema bioinformático que pode ser resolvido.</p>
+<p>Considere uma região repetitiva:</p>
+<p><code>AAAA — REPETIÇÃO — BBBB</code></p>
+
+
+<!-- FIGURA_SECAO43_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao43_short_vs_long_reads.png"
+alt="Comparação entre short reads e long reads"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+
+Comparação conceitual entre <strong>short reads</strong> e
+<strong>long reads</strong>. Leituras curtas podem ficar inteiramente
+contidas em regiões repetitivas do genoma, dificultando sua posição
+correta durante o alinhamento ou a montagem. Leituras longas conseguem
+atravessar essas regiões e conectar sequências únicas das extremidades,
+fornecendo contexto estrutural muito mais informativo.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO43_END -->
+
+<p>Uma read curta que fique inteiramente dentro da repetição pode não conseguir indicar se pertence a essa região ou a outra cópia semelhante do genoma.</p>
+<p>Uma read longa pode começar em AAAA, atravessar toda a repetição e alcançar BBBB.</p>
+<p>Isso cria uma ligação física entre as regiões únicas das duas extremidades.</p>
+<p>Essa informação é extremamente valiosa em montagem.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s44">
+  <div class="lesson-number">44</div>
+  <div class="lesson-copy">
+    <h3>Variantes Estruturais</h3>
+    <p>Variantes estruturais são alterações relativamente grandes no genoma.</p>
+<p>Elas podem envolver:</p>
+<p>deleções, inserções, inversões, duplicações, translocações e outras reorganizações.</p>
+
+
+<!-- FIGURA_SECAO44_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao44_variantes_estruturais.png"
+alt="Exemplos de variantes estruturais no genoma"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+
+Representação esquemática de variantes estruturais, incluindo deleções,
+inserções, duplicações, inversões e translocações. Essas alterações
+podem envolver desde centenas até milhões de pares de bases e têm
+grande impacto na organização do genoma e nas análises de montagem,
+alinhamento e detecção de variantes.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO44_END -->
+
+<p>Short reads podem detectar muitos desses eventos através de padrões de alinhamento, pares discordantes e cobertura.</p>
+<p>Entretanto, long reads frequentemente conseguem atravessar diretamente o ponto de quebra.</p>
+<p>Imagine uma deleção de 3.000 bases.</p>
+<p>Uma long read pode cobrir a região anterior e posterior em uma única molécula.</p>
+<p>Isso torna a interpretação estrutural muito mais direta.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s45">
+  <div class="lesson-number">45</div>
+  <div class="lesson-copy">
+    <h3>Phasing E Haplótipos</h3>
+    <p>Outro uso importante das long reads está na reconstrução de haplótipos.</p>
+<p>Organismos diploides possuem duas cópias de cada cromossomo autossômico, uma proveniente de cada progenitor.</p>
+<p>Suponha que determinada região possua duas variantes:</p>
+<p>posição 1: A ou G</p>
+<p>posição 2: C ou T</p>
+<p>Um conjunto de short reads pode mostrar que existem as variantes A/G e C/T, mas não necessariamente revelar quais combinações estão juntas no mesmo cromossomo.</p>
+<p>Podemos ter:</p>
+<p>cromossomo 1: A ... C</p>
+<p>cromossomo 2: G ... T</p>
+<p>ou:</p>
+<p>cromossomo 1: A ... T</p>
+<p>cromossomo 2: G ... C</p>
+
+
+<!-- FIGURA_SECAO45_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao45_phasing_haplotipos.png"
+alt="Reconstrução de haplótipos utilizando long reads"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+
+Representação conceitual do <strong>phasing</strong>. Enquanto reads
+curtas podem identificar variantes individuais sem revelar quais estão
+no mesmo cromossomo, uma <em>long read</em> pode atravessar múltiplas
+posições variantes simultaneamente, permitindo reconstruir os
+haplótipos e determinar quais alelos foram herdados em conjunto.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO45_END -->
+
+<p>Se uma long read atravessa as duas posições, ela pode conectar diretamente essas variantes.</p>
+<p>Esse processo é chamado de <strong>phasing</strong>.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s46">
+  <div class="lesson-number">46</div>
+  <div class="lesson-copy">
+    <h3>Montagem De Novo</h3>
+    <p>Uma das principais aplicações de sequenciamento é reconstruir um genoma.</p>
+<p>Quando não utilizamos uma referência como estrutura principal para organizar as reads, falamos em <strong>montagem de novo</strong>.</p>
+<p>Imagine receber milhões de fragmentos de um livro destruído sem possuir uma cópia original.</p>
+<p>O objetivo é reconstruir o texto examinando sobreposições e relações entre os fragmentos.</p>
+
+
+<!-- FIGURA_SECAO46_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao46_montagem_denovo.png"
+alt="Montagem de novo utilizando sobreposição de reads"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+
+Na montagem <em>de novo</em>, um assembler compara milhões de reads em
+busca de regiões de sobreposição. A partir dessas conexões são formados
+<strong>contigs</strong>, que posteriormente podem ser unidos em
+estruturas maiores até reconstruir o genoma sem depender de uma
+sequência de referência.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO46_END -->
+
+<p>Isso é aproximadamente o que um assembler faz com reads.</p>
+<p>Ele procura conexões entre as sequências e tenta construir regiões maiores chamadas <strong>contigs</strong>.</p>
+<p>Em determinados projetos, esses contigs podem posteriormente ser organizados em estruturas maiores.</p>
+<p>Long reads são particularmente valiosas porque funcionam como fragmentos muito maiores desse “livro”, reduzindo a ambiguidade causada por regiões repetidas.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s47">
+  <div class="lesson-number">47</div>
+  <div class="lesson-copy">
+    <h3>Resequenciamento</h3>
+    <p>Em muitos projetos, entretanto, já existe um genoma de referência.</p>
+<p>Nesse caso, não precisamos necessariamente reconstruir tudo do zero.</p>
+<p>Podemos alinhar as reads contra a referência e procurar diferenças.</p>
+<p>Fluxo simplificado:</p>
+<p><strong>FASTQ → alinhador → genoma de referência → BAM alinhado → identificação de variantes</strong></p>
+
+
+<!-- FIGURA_SECAO47_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao47_resequenciamento.png"
+alt="Fluxo de resequenciamento"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+
+Fluxo simplificado de um experimento de <strong>resequenciamento</strong>.
+As reads em formato FASTQ são alinhadas contra um genoma de referência,
+produzindo arquivos BAM, que posteriormente são utilizados para detectar
+SNPs, pequenas inserções/deleções e outras variantes genômicas.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO47_END -->
+
+<p>Esse tipo de estratégia é muito utilizado para identificar SNPs, pequenas inserções e deleções, ou comparar isolados de uma mesma espécie.</p>
+<p>Short reads são extremamente eficientes em muitos desses cenários.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s48">
+  <div class="lesson-number">48</div>
+  <div class="lesson-copy">
+    <h3>Cobertura E Profundidade</h3>
+    <p>Uma pergunta frequente em sequenciamento é:</p>
+<p>“Quantas vezes o genoma foi sequenciado?”</p>
+<p>Essa ideia é representada pela profundidade ou cobertura média.</p>
+<p>Imagine um genoma bacteriano de 5 megabases.</p>
+<p>Se produzirmos aproximadamente 500 megabases de sequência útil, temos teoricamente:</p>
+<p>500 Mb / 5 Mb = 100</p>
+
+
+<!-- FIGURA_SECAO48_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao48_cobertura_profundidade.png"
+alt="Cobertura e profundidade de sequenciamento"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+
+Representação conceitual da cobertura (profundidade) de sequenciamento.
+Cobertura corresponde ao número médio de vezes que cada posição do
+genoma foi representada pelas reads.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO48_END -->
+
+<p>Portanto, a profundidade média seria aproximadamente:</p>
+<p><strong>100×</strong></p>
+<p>Isso significa que, em média, cada posição do genoma foi representada por cerca de 100 bases de sequenciamento.</p>
+<p>É uma média.</p>
+<p>Não significa que todas as posições tenham exatamente 100 leituras.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s49">
+  <div class="lesson-number">49</div>
+  <div class="lesson-copy">
+    <h3>Cobertura Não É Uniforme</h3>
+    <p>Um genoma sequenciado a 100× pode conter regiões com:</p>
+<p>30×,</p>
+<p>60×,</p>
+<p>100×,</p>
+<p>150×,</p>
+<p>ou até zero cobertura.</p>
+
+
+<!-- FIGURA_SECAO49_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao49_cobertura_uniforme.png"
+alt="Cobertura não uniforme ao longo do genoma"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+
+Mesmo quando a cobertura média é elevada, diferentes regiões do genoma
+podem apresentar profundidades distintas. A distribuição da cobertura é
+um aspecto importante da avaliação da qualidade dos dados de sequenciamento.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO49_END -->
+
+<p>Diversos fatores produzem essa desigualdade.</p>
+<p>Algumas regiões podem ser difíceis de amplificar.</p>
+<p>Conteúdo GC extremo pode afetar determinadas bibliotecas.</p>
+<p>Regiões repetitivas podem dificultar alinhamento.</p>
+<p>Contaminantes podem consumir parte do sequenciamento.</p>
+<p>Por isso, apenas informar “100×” não descreve completamente a qualidade do experimento.</p>
+<p>É necessário avaliar também a distribuição da cobertura.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s50">
+  <div class="lesson-number">50</div>
+  <div class="lesson-copy">
+    <h3>Throughput</h3>
+    <p>Outro conceito importante é o <strong>throughput</strong>.</p>
+<p>Throughput descreve a quantidade total de dados que um sistema consegue produzir.</p>
+<p>Pode ser expresso em megabases, gigabases ou terabases.</p>
+<p>Por exemplo, dois equipamentos podem produzir reads do mesmo comprimento, mas um deles gerar um número muito maior de reads por corrida.</p>
+<p>Esse equipamento terá maior throughput.</p>
+<p>Isso pode ser vantajoso para projetos com muitas amostras.</p>
+<p>Entretanto, maior throughput não significa automaticamente melhor tecnologia.</p>
+<p>Se precisamos sequenciar apenas algumas amostras pequenas, uma plataforma gigantesca pode ser desnecessária ou economicamente pouco eficiente.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s51">
+  <div class="lesson-number">51</div>
+  <div class="lesson-copy">
+    <h3>Mais Dados Não Significa Melhor Ciência</h3>
+    <p>Existe uma tendência natural de pensar que produzir mais sequenciamento sempre melhora o experimento.</p>
+<p>Isso não é verdade indefinidamente.</p>
+<p>Suponha que determinada análise bacteriana atinja excelente desempenho a 100× de cobertura.</p>
+<p>Aumentar para 1.000× pode multiplicar o volume de dados e o custo sem produzir uma melhoria proporcional.</p>
+<p>O desenho ideal busca uma quantidade de informação suficiente para responder à pergunta.</p>
+<p>Sequenciamento excessivo pode representar desperdício de capacidade computacional, armazenamento e orçamento.</p>
+<p>Por isso, planejamento experimental é tão importante quanto análise bioinformática.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s52">
+  <div class="lesson-number">52</div>
+  <div class="lesson-copy">
+    <h3>Rna-Seq</h3>
+    <p>Sequenciamento não se limita ao DNA.</p>
+<p>RNA pode ser utilizado para estudar quais genes estão sendo expressos em determinada condição.</p>
+<p>Em muitos protocolos tradicionais de RNA-seq, o RNA é convertido em DNA complementar, ou cDNA.</p>
+<p>Fluxo simplificado:</p>
+<p><strong>RNA → cDNA → biblioteca → sequenciamento</strong></p>
+
+
+<!-- FIGURA_SECAO52_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao52_rnaseq.png"
+alt="Fluxo simplificado de um experimento de RNA-Seq"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+
+Fluxo simplificado de um experimento de RNA-Seq. O RNA é convertido em
+cDNA, utilizado para construir uma biblioteca de sequenciamento e gerar
+reads para análises de expressão gênica, splicing e isoformas.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO52_END -->
+
+<p>Depois, as reads podem ser utilizadas para estudar expressão gênica, splicing, isoformas e outras características do transcriptoma.</p>
+<p>Short reads são amplamente utilizadas em RNA-seq quantitativo porque permitem analisar muitas moléculas e amostras.</p>
+<p>Long reads, por outro lado, podem ajudar a observar transcritos completos, facilitando a identificação de isoformas.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s53">
+  <div class="lesson-number">53</div>
+  <div class="lesson-copy">
+    <h3>Metagenômica</h3>
+    <p>Em metagenômica, o objetivo não é necessariamente sequenciar um único organismo isolado.</p>
+<p>Podemos extrair DNA diretamente de uma comunidade.</p>
+<p>Imagine uma amostra de solo.</p>
+<p>Ela pode conter DNA de milhares de organismos diferentes.</p>
+<p>O FASTQ resultante será uma mistura de reads provenientes de diferentes espécies.</p>
+
+
+<!-- FIGURA_SECAO53_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao53_metagenomica.png"
+alt="Fluxo simplificado de um experimento de metagenômica"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+
+Em metagenômica, o DNA é extraído diretamente de uma comunidade de organismos.
+Após o sequenciamento, o conjunto de reads representa uma mistura de diferentes espécies,
+permitindo investigar composição taxonômica, genes, vias metabólicas, resistência a antimicrobianos
+e reconstrução de genomas (MAGs).
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO53_END -->
+
+<p>A bioinformática precisa então separar ou classificar essa complexidade.</p>
+<p>Podemos buscar:</p>
+<p>composição taxonômica, genes, vias metabólicas, resistência antimicrobiana, genomas reconstruídos e outros elementos.</p>
+<p>Nesse cenário, a diversidade biológica aumenta significativamente a complexidade da análise.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s54">
+  <div class="lesson-number">54</div>
+  <div class="lesson-copy">
+    <h3>Amplicon Sequencing</h3>
+    <p>Nem sempre precisamos sequenciar todo o DNA disponível.</p>
+<p>Podemos amplificar uma região específica antes do sequenciamento.</p>
+<p>Por exemplo, estudos de microbioma frequentemente utilizam regiões do gene 16S rRNA para estudar bactérias.</p>
+<p>Estudos de fungos podem utilizar regiões ITS.</p>
+<p>Outros projetos podem amplificar genes específicos.</p>
+
+
+<!-- FIGURA_SECAO54_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao54_amplicon.png"
+alt="Fluxo simplificado do sequenciamento por amplicon"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+
+No sequenciamento por amplicon, uma região específica do DNA é amplificada
+por PCR antes da construção da biblioteca. Apenas esse alvo é sequenciado,
+como regiões 16S rRNA, ITS ou genes de interesse, permitindo análises
+direcionadas com menor volume de dados que um sequenciamento de genoma
+completo.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO54_END -->
+
+<p>Nesse caso, o sequenciamento está concentrado em um alvo pré-definido.</p>
+<p>Isso reduz o universo de sequências que serão analisadas, mas também limita a informação disponível àquela região.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s55">
+  <div class="lesson-number">55</div>
+  <div class="lesson-copy">
+    <h3>Whole-Genome Sequencing</h3>
+    <p>No sequenciamento de genoma completo, ou WGS, buscamos representar amplamente o DNA do organismo.</p>
+<p>Em bactérias, WGS pode permitir:</p>
+<p>identificação taxonômica, estudo de resistência antimicrobiana, detecção de genes de virulência, comparação de isolados, filogenômica, vigilância epidemiológica e montagem de genomas.</p>
+
+
+<!-- FIGURA_SECAO55_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao55_wgs.png"
+alt="Fluxo simplificado do Whole-Genome Sequencing"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+
+No Whole-Genome Sequencing (WGS), procura-se representar o genoma completo
+do organismo. As reads geradas podem ser utilizadas em análises como
+identificação taxonômica, detecção de genes de resistência e virulência,
+filogenômica, vigilância epidemiológica e montagem de genomas.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO55_END -->
+
+<p>Nesse contexto, a escolha entre short reads, long reads ou uma abordagem híbrida dependerá do objetivo.</p>
+<p>Se a prioridade é comparar SNPs entre centenas de isolados utilizando uma boa referência, short reads podem ser excelentes.</p>
+<p>Se a prioridade é reconstruir cromossomos e plasmídeos completos, long reads podem oferecer uma vantagem importante.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s56">
+  <div class="lesson-number">56</div>
+  <div class="lesson-copy">
+    <h3>Sequenciamento Híbrido</h3>
+    <p>Não existe obrigação de escolher apenas uma tecnologia.</p>
+<p>Muitos projetos utilizam <strong>sequenciamento híbrido</strong>.</p>
+<p>Uma estratégia híbrida pode combinar short reads e long reads.</p>
+
+
+<!-- FIGURA_SECAO56_START -->
+
+<figure class="lesson-figure">
+
+<div class="lesson-figure-frame">
+
+<img
+src="assets/figuras/secao56_hibrido.png"
+alt="Estratégia de sequenciamento híbrido"
+loading="lazy">
+
+</div>
+
+<figcaption>
+
+<strong>Figura.</strong>
+
+No sequenciamento híbrido, dados de <strong>short reads</strong> e
+<strong>long reads</strong> são combinados para aproveitar as vantagens
+de ambas as tecnologias. As leituras longas fornecem continuidade
+estrutural, enquanto as leituras curtas contribuem com elevada precisão
+e grande profundidade de sequenciamento.
+
+</figcaption>
+
+</figure>
+
+<!-- FIGURA_SECAO56_END -->
+
+<p>As long reads oferecem continuidade estrutural.</p>
+<p>As short reads oferecem grande profundidade e alta precisão em determinadas aplicações.</p>
+<p>Historicamente, era comum utilizar long reads para construir a estrutura da montagem e short reads para corrigir determinados erros.</p>
+<p>Com o aumento da precisão das long reads modernas, essa necessidade varia conforme a plataforma e o projeto, mas abordagens híbridas continuam sendo extremamente importantes.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s57">
+  <div class="lesson-number">57</div>
+  <div class="lesson-copy">
+    <h3>Como Escolher Uma Tecnologia?</h3>
+    <p>A primeira pergunta não deveria ser:</p>
+<p>“Qual sequenciador é melhor?”</p>
+<p>A pergunta correta é:</p>
+<p><strong>“Qual é o problema biológico que quero resolver?”</strong></p>
+<p>Se queremos confirmar uma pequena região amplificada por PCR, Sanger pode ser suficiente.</p>
+<p>Se queremos analisar expressão gênica em centenas de amostras, uma plataforma de short reads de alto throughput pode ser mais adequada.</p>
+<p>Se queremos montar um genoma complexo com muitas repetições, long reads podem oferecer grande vantagem.</p>
+<p>Se queremos caracterizar isoformas completas, novamente long reads podem ser particularmente informativas.</p>
+<p>Portanto, não existe uma tecnologia universalmente superior.</p>
+<p>Existe uma tecnologia mais adequada para determinada pergunta, amostra, orçamento e desenho experimental.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s58">
+  <div class="lesson-number">58</div>
+  <div class="lesson-copy">
+    <h3>Custo Por Base Versus Custo Do Projeto</h3>
+    <p>Também é importante distinguir custo por base de custo total.</p>
+<p>Uma plataforma pode oferecer baixíssimo custo por base, mas exigir uma corrida muito grande.</p>
+<p>Se o projeto possui poucas amostras, utilizar toda essa capacidade pode ser ineficiente.</p>
+<p>Outra tecnologia pode possuir custo por base maior, mas permitir corridas menores e mais flexíveis.</p>
+<p>Portanto, planejamento deve considerar:</p>
+<p>quantidade de amostras, profundidade necessária, tamanho do genoma, tamanho das reads, custo de biblioteca, custo de corrida, armazenamento e análise computacional.</p>
+<p>A escolha do sequenciamento é parte do desenho experimental.</p>
+<hr>
+  </div>
+</section>
+  </div>
+  <section class="checkpoint-box" id="checkpoint5">
+    <div class="checkpoint-head">
+      <div><span>VERIFICAÇÃO DE APRENDIZAGEM</span><h3>Checkpoint da unidade</h3>
+      <p>É necessário acertar as 3 questões para liberar a unidade seguinte.</p></div>
+      <div class="checkpoint-state" id="cpState5">Pendente</div>
+    </div>
+    <div class="checkpoint-stage" id="checkpointStage5"></div>
+  </section>
+</article>
+<article class="course-unit" id="unit6" data-unit="6">
+  <header class="unit-header">
+    <div>
+      <span class="unit-overline">UNIDADE 07 · SEÇÕES 59–68</span>
+      <h2>Controle de qualidade e início do pipeline</h2>
+      <p>QC, trimming, filtragem, alinhamento e montagem.</p>
+    </div>
+    <div class="unit-status" id="unitStatus6">Bloqueada</div>
+  </header>
+  <div class="unit-index">
+    <strong>Nesta unidade</strong>
+    <div><a href="#s59" data-section="59">59. O Que Acontece Quando O Fastq Chega?</a><a href="#s60" data-section="60">60. Qualidade Ao Longo Da Read</a><a href="#s61" data-section="61">61. Trimming</a><a href="#s62" data-section="62">62. Filtragem</a><a href="#s63" data-section="63">63. Por Que O Controle De Qualidade Vem Antes Da Análise?</a><a href="#s64" data-section="64">64. Do Fastq Ao Alinhamento</a><a href="#s65" data-section="65">65. Do Fastq À Montagem</a><a href="#s66" data-section="66">66. Principais Formatos Que Você Encontrará</a><a href="#s67" data-section="67">67. O Fluxo Completo</a><a href="#s68" data-section="68">68. O Que Você Deve Ter Entendido</a></div>
+  </div>
+  <div class="unit-content">
+    
+<section class="lesson-section" id="s59">
+  <div class="lesson-number">59</div>
+  <div class="lesson-copy">
+    <h3>O Que Acontece Quando O Fastq Chega?</h3>
+    <p>Para o bioinformata, o FASTQ muitas vezes representa o início operacional da análise.</p>
+<p>Mas agora sabemos que ele é resultado de todo um processo anterior.</p>
+<p>A primeira etapa costuma ser realizar controle de qualidade.</p>
+<p>Ferramentas como FastQC podem analisar diferentes propriedades dos dados.</p>
+<p>Por exemplo:</p>
+<p>qualidade por posição,</p>
+<p>distribuição dos Q-scores,</p>
+<p>conteúdo de bases,</p>
+<p>conteúdo GC,</p>
+<p>presença de adaptadores,</p>
+<p>duplicação,</p>
+<p>comprimento das reads,</p>
+<p>sequências super-representadas.</p>
+<p>Cada um desses gráficos conta uma história sobre o que aconteceu antes.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s60">
+  <div class="lesson-number">60</div>
+  <div class="lesson-copy">
+    <h3>Qualidade Ao Longo Da Read</h3>
+    <p>Em determinadas tecnologias, a qualidade pode variar ao longo da leitura.</p>
+<p>Por exemplo, em algumas corridas Illumina, bases próximas ao final da read podem apresentar qualidade média menor do que bases iniciais.</p>
+<p>Isso pode acontecer porque erros e incertezas se acumulam ao longo dos ciclos.</p>
+<p>Quando FastQC mostra queda de qualidade em determinadas posições, ele não está “criando” o problema.</p>
+<p>Ele está revelando uma característica das reads produzidas pelo sequenciador.</p>
+<p>Essa informação pode orientar decisões posteriores.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s61">
+  <div class="lesson-number">61</div>
+  <div class="lesson-copy">
+    <h3>Trimming</h3>
+    <p>Trimming significa remover partes indesejadas das reads.</p>
+<p>Isso pode incluir adaptadores ou extremidades de baixa qualidade.</p>
+<p>Imagine:</p>
+<p><code>ADAPTADOR-ACGTTGCATCGATCG</code></p>
+<p>Depois do trimming:</p>
+<p><code>ACGTTGCATCGATCG</code></p>
+<p>Também podemos remover bases de baixa qualidade no final da read.</p>
+<p>No entanto, trimming não deve ser utilizado automaticamente sem avaliação.</p>
+<p>Remover bases desnecessariamente também significa perder informação.</p>
+<p>A decisão deve considerar a plataforma, o pipeline e o objetivo experimental.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s62">
+  <div class="lesson-number">62</div>
+  <div class="lesson-copy">
+    <h3>Filtragem</h3>
+    <p>Filtragem não é exatamente a mesma coisa que trimming.</p>
+<p>No trimming, removemos partes de uma read.</p>
+<p>Na filtragem, podemos eliminar a read inteira caso ela não atenda a determinados critérios.</p>
+<p>Por exemplo, uma read pode ser removida se:</p>
+<p>possuir qualidade muito baixa,</p>
+<p>ficar extremamente curta após trimming,</p>
+<p>conter excesso de bases N,</p>
+<p>ou apresentar outras características consideradas inadequadas.</p>
+<p>Programas como fastp conseguem realizar trimming e filtragem em um mesmo fluxo.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s63">
+  <div class="lesson-number">63</div>
+  <div class="lesson-copy">
+    <h3>Por Que O Controle De Qualidade Vem Antes Da Análise?</h3>
+    <p>Imagine realizar uma montagem de genoma sem verificar se metade das reads contém adaptadores.</p>
+<p>Ou tentar identificar variantes em dados com qualidade extremamente baixa.</p>
+<p>O pipeline ainda poderá produzir resultados, mas esses resultados podem ser prejudicados.</p>
+<p>Por isso, controle de qualidade não é uma formalidade.</p>
+<p>Ele serve para entender a matéria-prima da análise.</p>
+<p>Antes de perguntar “qual programa devo usar?”, precisamos saber “que tipo de dado eu realmente tenho?”.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s64">
+  <div class="lesson-number">64</div>
+  <div class="lesson-copy">
+    <h3>Do Fastq Ao Alinhamento</h3>
+    <p>Em um projeto baseado em referência, as reads podem ser alinhadas a um genoma conhecido.</p>
+<p>Um fluxo típico poderia ser:</p>
+<p><strong>FASTQ → controle de qualidade → pré-processamento → alinhamento → BAM → análise de variantes</strong></p>
+<p>Programas como BWA e minimap2 podem realizar alinhamento, dependendo da tecnologia e do objetivo.</p>
+<p>O resultado descreve onde cada read provavelmente se encaixa na referência.</p>
+<p>Depois disso, podemos estudar cobertura, variantes e outras propriedades.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s65">
+  <div class="lesson-number">65</div>
+  <div class="lesson-copy">
+    <h3>Do Fastq À Montagem</h3>
+    <p>Se o objetivo for montar um genoma, o fluxo pode ser diferente.</p>
+<p><strong>FASTQ → controle de qualidade → assembler → contigs → avaliação da montagem</strong></p>
+<p>Ferramentas diferentes são utilizadas conforme a natureza dos dados.</p>
+<p>Assemblers de short reads e long reads utilizam algoritmos diferentes porque as propriedades dos dados são diferentes.</p>
+<p>Essa é uma razão importante para compreender a tecnologia antes de escolher o software.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s66">
+  <div class="lesson-number">66</div>
+  <div class="lesson-copy">
+    <h3>Principais Formatos Que Você Encontrará</h3>
+    <p>Durante projetos de sequenciamento, diferentes arquivos podem aparecer.</p>
+<p>FASTA representa sequências sem qualidade por base.</p>
+<p>FASTQ representa sequência mais qualidade.</p>
+<p>BCL é utilizado em fluxos Illumina próximos às chamadas de bases.</p>
+<p>POD5 é utilizado em fluxos Oxford Nanopore para sinais brutos.</p>
+<p>SAM é um formato textual muito utilizado para registros de sequência e alinhamento.</p>
+<p>BAM é uma representação binária do SAM.</p>
+<p>CRAM é outro formato utilizado para armazenamento comprimido de dados de sequenciamento e alinhamento.</p>
+<p>VCF, que você encontrará em módulos futuros, é utilizado para representar variantes.</p>
+<p>O mais importante não é memorizar extensões isoladamente.</p>
+<p>É compreender em que etapa do pipeline o arquivo aparece e qual informação ele preserva.</p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s67">
+  <div class="lesson-number">67</div>
+  <div class="lesson-copy">
+    <h3>O Fluxo Completo</h3>
+    <p>Agora podemos reconstruir todo o caminho.</p>
+<p>Começamos com uma amostra biológica.</p>
+<p>Dela extraímos DNA ou RNA.</p>
+<p>O material passa por controle de quantidade, pureza e integridade.</p>
+<p>Depois é transformado em uma biblioteca compatível com a plataforma.</p>
+<p>Adaptadores e, quando necessário, índices ou barcodes são adicionados.</p>
+<p>A biblioteca entra no sequenciador.</p>
+<p>O equipamento detecta fenômenos físicos ou químicos.</p>
+<p>Esses sinais são processados pelo software.</p>
+<p>O basecaller determina a sequência mais provável.</p>
+<p>Uma medida de qualidade é associada às bases.</p>
+<p>Quando várias amostras foram combinadas, ocorre demultiplexação.</p>
+<p>As reads são organizadas em arquivos.</p>
+<p>O bioinformata recebe FASTQ, BAM ou outro formato apropriado.</p>
+<p>Depois começam o controle de qualidade e o pipeline analítico.</p>
+<p>Portanto:</p>
+<p><strong>amostra</strong></p>
+<div class="flow-arrow">↓</div>
+<p><strong>extração</strong></p>
+<div class="flow-arrow">↓</div>
+<p><strong>controle de qualidade</strong></p>
+<div class="flow-arrow">↓</div>
+<p><strong>biblioteca</strong></p>
+<div class="flow-arrow">↓</div>
+<p><strong>adaptadores e índices</strong></p>
+<div class="flow-arrow">↓</div>
+<p><strong>sequenciamento</strong></p>
+<div class="flow-arrow">↓</div>
+<p><strong>sinal</strong></p>
+<div class="flow-arrow">↓</div>
+<p><strong>base calling</strong></p>
+<div class="flow-arrow">↓</div>
+<p><strong>reads</strong></p>
+<div class="flow-arrow">↓</div>
+<p><strong>qualidades</strong></p>
+<div class="flow-arrow">↓</div>
+<p><strong>demultiplexação</strong></p>
+<div class="flow-arrow">↓</div>
+<p><strong>FASTQ/BAM</strong></p>
+<div class="flow-arrow">↓</div>
+<p><strong>controle de qualidade bioinformático</strong></p>
+<div class="flow-arrow">↓</div>
+<p><strong>análise</strong></p>
+<div class="flow-arrow">↓</div>
+<p><strong>interpretação biológica</strong></p>
+<hr>
+  </div>
+</section>
+<section class="lesson-section" id="s68">
+  <div class="lesson-number">68</div>
+  <div class="lesson-copy">
+    <h3>O Que Você Deve Ter Entendido</h3>
+    <p>Neste ponto, você já deve conseguir olhar para um arquivo <code>sample_R1.fastq.gz</code> e compreender que ele representa muito mais do que “um arquivo de DNA”.</p>
+<p>Ele é o resultado digital de uma cadeia experimental.</p>
+<p>Cada read começou como uma molécula.</p>
+<p>Essa molécula foi preparada em uma biblioteca.</p>
+<p>O equipamento detectou um sinal.</p>
+<p>Um algoritmo transformou esse sinal em bases.</p>
+<p>Essas bases receberam estimativas de qualidade.</p>
+<p>As reads foram atribuídas a uma amostra através de índices.</p>
+<p>O resultado foi armazenado em um formato padronizado.</p>
+<p>Essa compreensão é a base para interpretar corretamente tudo o que veremos nos próximos módulos.</p>
+<hr>
+  </div>
+</section>
+  </div>
+  <section class="checkpoint-box" id="checkpoint6">
+    <div class="checkpoint-head">
+      <div><span>VERIFICAÇÃO DE APRENDIZAGEM</span><h3>Checkpoint da unidade</h3>
+      <p>É necessário acertar as 3 questões para liberar a unidade seguinte.</p></div>
+      <div class="checkpoint-state" id="cpState6">Pendente</div>
+    </div>
+    <div class="checkpoint-stage" id="checkpointStage6"></div>
+  </section>
+</article>
+
+  <article class="course-unit final-unit" id="unit7" data-unit="7">
+    <header class="unit-header"><div><span class="unit-overline">UNIDADE 08 · AVALIAÇÃO</span><h2>Avaliação final</h2><p>Consolidação dos fundamentos do módulo.</p></div><div class="unit-status" id="unitStatus7">Bloqueada</div></header>
+    <div class="final-body">
+      <div class="reflection" id="finalReflection">
+        <h4>Antes da avaliação, recupere o percurso completo.</h4>
+        <p>Sem consultar o conteúdo, tente reconstruir mentalmente o caminho entre amostra, biblioteca, sequenciamento, sinal, base calling, reads, qualidade, formatos e início do pipeline.</p>
+        <div class="timer-row"><div class="timer" id="finalTimer">45s</div><div class="timer-track"><div class="timer-fill" id="finalTimerFill"></div></div></div>
+        <button class="primary-btn" id="startFinal" disabled>Iniciar avaliação</button>
+      </div>
+      <form id="finalForm" hidden>
+        
+<fieldset class="final-question" data-q="1" data-answer="B">
+  <legend>1. O que um sequenciador detecta diretamente durante o processo de sequenciamento?</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q1" value="A">
+  <span class="letter">A</span><span>Letras A, C, G e T impressas na molécula</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q1" value="B">
+  <span class="letter">B</span><span>Eventos físicos ou químicos associados à molécula</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q1" value="C">
+  <span class="letter">C</span><span>Genes completos previamente identificados</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q1" value="D">
+  <span class="letter">D</span><span>Proteínas produzidas pela célula</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="2" data-answer="B">
+  <legend>2. O que é uma read?</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q2" value="A">
+  <span class="letter">A</span><span>Um cromossomo obrigatoriamente completo</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q2" value="B">
+  <span class="letter">B</span><span>Uma sequência inferida a partir de uma molécula ou fragmento</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q2" value="C">
+  <span class="letter">C</span><span>O arquivo inteiro produzido pelo sequenciador</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q2" value="D">
+  <span class="letter">D</span><span>Uma proteína traduzida a partir do DNA</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="3" data-answer="C">
+  <legend>3. O que é uma biblioteca de sequenciamento?</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q3" value="A">
+  <span class="letter">A</span><span>Uma coleção de programas de bioinformática</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q3" value="B">
+  <span class="letter">B</span><span>Um banco público de sequências</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q3" value="C">
+  <span class="letter">C</span><span>Um conjunto de moléculas preparadas para serem processadas pelo sequenciador</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q3" value="D">
+  <span class="letter">D</span><span>Apenas o arquivo FASTQ final</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="4" data-answer="B">
+  <legend>4. Qual é uma função comum dos adaptadores?</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q4" value="A">
+  <span class="letter">A</span><span>Alterar biologicamente o genoma</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q4" value="B">
+  <span class="letter">B</span><span>Permitir que moléculas interajam adequadamente com o sistema de sequenciamento</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q4" value="C">
+  <span class="letter">C</span><span>Corrigir automaticamente mutações</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q4" value="D">
+  <span class="letter">D</span><span>Aumentar o número de cromossomos</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="5" data-answer="A">
+  <legend>5. O objetivo principal de índices ou barcodes é:</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q5" value="A">
+  <span class="letter">A</span><span>identificar diferentes amostras dentro de uma corrida multiplexada</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q5" value="B">
+  <span class="letter">B</span><span>aumentar o comprimento das reads</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q5" value="C">
+  <span class="letter">C</span><span>converter DNA em RNA</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q5" value="D">
+  <span class="letter">D</span><span>produzir proteínas</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="6" data-answer="B">
+  <legend>6. O processo de combinar múltiplas amostras em uma corrida é chamado de:</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q6" value="A">
+  <span class="letter">A</span><span>alinhamento</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q6" value="B">
+  <span class="letter">B</span><span>multiplexação</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q6" value="C">
+  <span class="letter">C</span><span>montagem</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q6" value="D">
+  <span class="letter">D</span><span>anotação</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="7" data-answer="A">
+  <legend>7. O processo de separar posteriormente as reads de acordo com seus índices é chamado de:</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q7" value="A">
+  <span class="letter">A</span><span>demultiplexação</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q7" value="B">
+  <span class="letter">B</span><span>tradução</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q7" value="C">
+  <span class="letter">C</span><span>montagem</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q7" value="D">
+  <span class="letter">D</span><span>replicação</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="8" data-answer="C">
+  <legend>8. Qual tecnologia está tradicionalmente associada à primeira geração de sequenciamento?</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q8" value="A">
+  <span class="letter">A</span><span>PacBio</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q8" value="B">
+  <span class="letter">B</span><span>Oxford Nanopore</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q8" value="C">
+  <span class="letter">C</span><span>Sanger</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q8" value="D">
+  <span class="letter">D</span><span>Illumina NovaSeq</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="9" data-answer="B">
+  <legend>9. Uma característica central das tecnologias NGS de segunda geração é:</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q9" value="A">
+  <span class="letter">A</span><span>produção de apenas uma read por experimento</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q9" value="B">
+  <span class="letter">B</span><span>sequenciamento massivamente paralelo</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q9" value="C">
+  <span class="letter">C</span><span>ausência de computação</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q9" value="D">
+  <span class="letter">D</span><span>leitura exclusiva de proteínas</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="10" data-answer="B">
+  <legend>10. No sequenciamento Illumina, a identificação das bases está associada principalmente a:</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q10" value="A">
+  <span class="letter">A</span><span>alterações de corrente em nanoporo</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q10" value="B">
+  <span class="letter">B</span><span>sequenciamento por síntese com detecção de sinais</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q10" value="C">
+  <span class="letter">C</span><span>espectrometria de massas</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q10" value="D">
+  <span class="letter">D</span><span>tradução ribossomal</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="11" data-answer="B">
+  <legend>11. O que significa uma corrida paired-end 2 × 150 bp?</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q11" value="A">
+  <span class="letter">A</span><span>O genoma possui 300 bp</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q11" value="B">
+  <span class="letter">B</span><span>São realizadas duas leituras de aproximadamente 150 bases nas extremidades do fragmento</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q11" value="C">
+  <span class="letter">C</span><span>Existem exatamente 300 reads</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q11" value="D">
+  <span class="letter">D</span><span>Todas as moléculas possuem exatamente 300 bp</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="12" data-answer="C">
+  <legend>12. Qual tecnologia utiliza um nanoporo e alterações de corrente elétrica?</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q12" value="A">
+  <span class="letter">A</span><span>Sanger</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q12" value="B">
+  <span class="letter">B</span><span>Illumina</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q12" value="C">
+  <span class="letter">C</span><span>Oxford Nanopore</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q12" value="D">
+  <span class="letter">D</span><span>PCR convencional</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="13" data-answer="B">
+  <legend>13. O que significa base calling?</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q13" value="A">
+  <span class="letter">A</span><span>Extrair DNA</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q13" value="B">
+  <span class="letter">B</span><span>Converter o sinal observado em uma sequência de bases</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q13" value="C">
+  <span class="letter">C</span><span>Montar um cromossomo completo</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q13" value="D">
+  <span class="letter">D</span><span>Remover adaptadores</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="14" data-answer="D">
+  <legend>14. Um escore Q30 corresponde aproximadamente a:</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q14" value="A">
+  <span class="letter">A</span><span>30% de precisão</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q14" value="B">
+  <span class="letter">B</span><span>70% de precisão</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q14" value="C">
+  <span class="letter">C</span><span>99% de precisão</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q14" value="D">
+  <span class="letter">D</span><span>99,9% de precisão</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="15" data-answer="B">
+  <legend>15. Qual é a principal diferença entre FASTA e FASTQ?</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q15" value="A">
+  <span class="letter">A</span><span>FASTA não contém DNA</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q15" value="B">
+  <span class="letter">B</span><span>FASTQ contém sequência e qualidade por base</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q15" value="C">
+  <span class="letter">C</span><span>FASTQ contém somente qualidade</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q15" value="D">
+  <span class="letter">D</span><span>FASTA é exclusivo de proteínas</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="16" data-answer="C">
+  <legend>16. Quantas linhas possui um registro FASTQ convencional?</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q16" value="A">
+  <span class="letter">A</span><span>2</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q16" value="B">
+  <span class="letter">B</span><span>3</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q16" value="C">
+  <span class="letter">C</span><span>4</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q16" value="D">
+  <span class="letter">D</span><span>8</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="17" data-answer="B">
+  <legend>17. No FASTQ, a primeira linha normalmente começa com:</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q17" value="A">
+  <span class="letter">A</span><span><code>&gt;</code></span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q17" value="B">
+  <span class="letter">B</span><span><code>@</code></span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q17" value="C">
+  <span class="letter">C</span><span><code>#</code></span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q17" value="D">
+  <span class="letter">D</span><span><code>&amp;</code></span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="18" data-answer="C">
+  <legend>18. Em um FASTQ, os caracteres presentes na quarta linha representam:</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q18" value="A">
+  <span class="letter">A</span><span>uma segunda sequência de DNA</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q18" value="B">
+  <span class="letter">B</span><span>genes anotados</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q18" value="C">
+  <span class="letter">C</span><span>valores codificados de qualidade</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q18" value="D">
+  <span class="letter">D</span><span>adaptadores obrigatoriamente</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="19" data-answer="A">
+  <legend>19. Qual formato está associado ao armazenamento de sinal bruto em fluxos modernos da Oxford Nanopore?</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q19" value="A">
+  <span class="letter">A</span><span>POD5</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q19" value="B">
+  <span class="letter">B</span><span>VCF</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q19" value="C">
+  <span class="letter">C</span><span>GFF</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q19" value="D">
+  <span class="letter">D</span><span>FASTA exclusivamente</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="20" data-answer="B">
+  <legend>20. Qual afirmação sobre BAM é correta?</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q20" value="A">
+  <span class="letter">A</span><span>Todo BAM contém obrigatoriamente reads alinhadas</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q20" value="B">
+  <span class="letter">B</span><span>BAM pode armazenar diferentes registros de sequência e não implica obrigatoriamente alinhamento</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q20" value="C">
+  <span class="letter">C</span><span>BAM é exclusivo da Illumina</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q20" value="D">
+  <span class="letter">D</span><span>BAM contém apenas proteínas</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="21" data-answer="B">
+  <legend>21. Long reads são particularmente úteis para:</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q21" value="A">
+  <span class="letter">A</span><span>medir concentração de DNA</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q21" value="B">
+  <span class="letter">B</span><span>atravessar regiões repetitivas e investigar variantes estruturais</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q21" value="C">
+  <span class="letter">C</span><span>realizar extração de DNA</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q21" value="D">
+  <span class="letter">D</span><span>substituir completamente qualquer outra tecnologia em todos os experimentos</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="22" data-answer="C">
+  <legend>22. Um genoma possui 5 Mb e foram produzidos 500 Mb de sequência. A profundidade média teórica é aproximadamente:</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q22" value="A">
+  <span class="letter">A</span><span>5×</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q22" value="B">
+  <span class="letter">B</span><span>10×</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q22" value="C">
+  <span class="letter">C</span><span>100×</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q22" value="D">
+  <span class="letter">D</span><span>500×</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="23" data-answer="C">
+  <legend>23. Dizer que uma amostra possui cobertura média de 100× significa que:</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q23" value="A">
+  <span class="letter">A</span><span>toda posição possui exatamente 100 reads</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q23" value="B">
+  <span class="letter">B</span><span>cada posição possui obrigatoriamente pelo menos 100 reads</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q23" value="C">
+  <span class="letter">C</span><span>a média de representação é aproximadamente 100 vezes, mas a cobertura local pode variar</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q23" value="D">
+  <span class="letter">D</span><span>o genoma possui 100 bases</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="24" data-answer="C">
+  <legend>24. Qual é o principal critério para escolher uma tecnologia de sequenciamento?</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q24" value="A">
+  <span class="letter">A</span><span>escolher sempre a plataforma mais recente</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q24" value="B">
+  <span class="letter">B</span><span>escolher sempre a plataforma mais cara</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q24" value="C">
+  <span class="letter">C</span><span>considerar a pergunta biológica, características da amostra e desenho experimental</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q24" value="D">
+  <span class="letter">D</span><span>escolher sempre a tecnologia que produz as reads mais longas</span>
+</label>
+</fieldset>
+<fieldset class="final-question" data-q="25" data-answer="C">
+  <legend>25. Em um projeto paired-end, <code>sample_R1.fastq.gz</code> e <code>sample_R2.fastq.gz</code> normalmente representam:</legend>
+  
+<label class="answer-option">
+  <input type="radio" name="final_q25" value="A">
+  <span class="letter">A</span><span>duas espécies diferentes</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q25" value="B">
+  <span class="letter">B</span><span>dois indivíduos diferentes</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q25" value="C">
+  <span class="letter">C</span><span>leituras correspondentes às duas extremidades dos fragmentos</span>
+</label>
+<label class="answer-option">
+  <input type="radio" name="final_q25" value="D">
+  <span class="letter">D</span><span>um FASTQ bruto e um FASTQ corrigido</span>
+</label>
+</fieldset>
+        <button class="primary-btn" type="submit">Corrigir avaliação</button>
+        <div class="feedback" id="finalFeedback"></div>
+      </form>
+      <div class="score-box" id="scoreBox"></div>
+    </div>
+  </article>
+
+  <section class="card next-module-main locked" id="nextModuleMain">
+    <h3>Próximo módulo · Controle de qualidade de reads</h3>
+    <h4>Controle de qualidade de reads</h4>
+<p>Agora que sabemos de onde vêm os dados, podemos começar a analisá-los.</p>
+<p>No próximo módulo, o FASTQ deixará de ser apenas um formato de arquivo e passará a ser um conjunto de dados que precisamos avaliar criticamente.</p>
+<p>Vamos estudar como interpretar qualidade Phred ao longo das reads, conteúdo GC, adaptadores, duplicação, sequências super-representadas e distribuição de comprimentos.</p>
+<p>Em seguida, veremos como ferramentas como <strong>FastQC, MultiQC e fastp</strong> transformam essas informações em decisões práticas.</p>
+<p>O fluxo do próximo módulo será:</p>
+<p><strong>FASTQ bruto → FastQC → interpretação dos relatórios → adaptadores e qualidade → fastp → FASTQ processado → nova avaliação</strong></p>
+<p>A partir desse ponto, entramos definitivamente no início do pipeline bioinformático.</p>
+  </section>
+
+  <section class="card pilot-survey" id="pilotSurvey" aria-labelledby="pilotSurveyTitle">
+    <div class="pilot-survey-head">
+      <div>
+        <span class="pilot-survey-kicker">Pesquisa piloto · turma inicial</span>
+        <h3 id="pilotSurveyTitle">Ajude a validar este módulo.</h3>
+        <p>Dez perguntas objetivas sobre clareza, organização, compreensão e experiência de uso. As respostas são anônimas e serão analisadas em conjunto com o resultado da avaliação final.</p>
+      </div>
+      <span class="pilot-survey-meta">10 perguntas · cerca de 2 min</span>
+    </div>
+
+    <div class="pilot-lock" id="pilotSurveyLock"><strong>Disponível após a avaliação final.</strong> Conclua as 25 questões para liberar a pesquisa.</div>
+
+    <form class="pilot-survey-form" id="pilotSurveyForm" hidden>
+
+      <fieldset class="pilot-question">
+        <legend>1. Antes deste tutorial, qual era seu contato com sequenciamento?</legend>
+        <div class="pilot-scale four">
+          <label class="pilot-option"><input type="radio" name="prior_knowledge" value="1" required> Nenhum contato</label>
+          <label class="pilot-option"><input type="radio" name="prior_knowledge" value="2"> Conhecimento inicial</label>
+          <label class="pilot-option"><input type="radio" name="prior_knowledge" value="3"> Conhecimento intermediário</label>
+          <label class="pilot-option"><input type="radio" name="prior_knowledge" value="4"> Experiência prática</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="pilot-question">
+        <legend>2. As explicações foram claras?</legend>
+        <div class="pilot-scale">
+          <label class="pilot-option"><input type="radio" name="clarity" value="1" required> Nada claras</label>
+          <label class="pilot-option"><input type="radio" name="clarity" value="2"> Pouco claras</label>
+          <label class="pilot-option"><input type="radio" name="clarity" value="3"> Razoavelmente claras</label>
+          <label class="pilot-option"><input type="radio" name="clarity" value="4"> Claras</label>
+          <label class="pilot-option"><input type="radio" name="clarity" value="5"> Muito claras</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="pilot-question">
+        <legend>3. A ordem dos assuntos ajudou a construir o entendimento?</legend>
+        <div class="pilot-scale">
+          <label class="pilot-option"><input type="radio" name="content_sequence" value="1" required> Não ajudou</label>
+          <label class="pilot-option"><input type="radio" name="content_sequence" value="2"> Ajudou pouco</label>
+          <label class="pilot-option"><input type="radio" name="content_sequence" value="3"> Ajudou parcialmente</label>
+          <label class="pilot-option"><input type="radio" name="content_sequence" value="4"> Ajudou</label>
+          <label class="pilot-option"><input type="radio" name="content_sequence" value="5"> Ajudou muito</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="pilot-question">
+        <legend>4. Como você avalia a quantidade de conteúdo?</legend>
+        <div class="pilot-scale">
+          <label class="pilot-option"><input type="radio" name="content_amount" value="1" required> Muito curta</label>
+          <label class="pilot-option"><input type="radio" name="content_amount" value="2"> Um pouco curta</label>
+          <label class="pilot-option"><input type="radio" name="content_amount" value="3"> Adequada</label>
+          <label class="pilot-option"><input type="radio" name="content_amount" value="4"> Um pouco longa</label>
+          <label class="pilot-option"><input type="radio" name="content_amount" value="5"> Longa demais</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="pilot-question">
+        <legend>5. Como você avalia o nível de dificuldade?</legend>
+        <div class="pilot-scale">
+          <label class="pilot-option"><input type="radio" name="difficulty" value="1" required> Muito fácil</label>
+          <label class="pilot-option"><input type="radio" name="difficulty" value="2"> Fácil</label>
+          <label class="pilot-option"><input type="radio" name="difficulty" value="3"> Adequado</label>
+          <label class="pilot-option"><input type="radio" name="difficulty" value="4"> Difícil</label>
+          <label class="pilot-option"><input type="radio" name="difficulty" value="5"> Muito difícil</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="pilot-question">
+        <legend>6. As figuras e os diagramas ajudaram a compreender os conceitos?</legend>
+        <div class="pilot-scale">
+          <label class="pilot-option"><input type="radio" name="visual_support" value="1" required> Não ajudaram</label>
+          <label class="pilot-option"><input type="radio" name="visual_support" value="2"> Ajudaram pouco</label>
+          <label class="pilot-option"><input type="radio" name="visual_support" value="3"> Ajudaram parcialmente</label>
+          <label class="pilot-option"><input type="radio" name="visual_support" value="4"> Ajudaram</label>
+          <label class="pilot-option"><input type="radio" name="visual_support" value="5"> Ajudaram muito</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="pilot-question">
+        <legend>7. Foi fácil navegar pelas unidades, checkpoints e avaliação?</legend>
+        <div class="pilot-scale">
+          <label class="pilot-option"><input type="radio" name="navigation" value="1" required> Muito difícil</label>
+          <label class="pilot-option"><input type="radio" name="navigation" value="2"> Difícil</label>
+          <label class="pilot-option"><input type="radio" name="navigation" value="3"> Razoável</label>
+          <label class="pilot-option"><input type="radio" name="navigation" value="4"> Fácil</label>
+          <label class="pilot-option"><input type="radio" name="navigation" value="5"> Muito fácil</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="pilot-question">
+        <legend>8. Agora você consegue explicar o caminho da amostra biológica ao FASTQ?</legend>
+        <div class="pilot-scale">
+          <label class="pilot-option"><input type="radio" name="sample_to_fastq" value="1" required> Ainda não</label>
+          <label class="pilot-option"><input type="radio" name="sample_to_fastq" value="2"> Com muita dificuldade</label>
+          <label class="pilot-option"><input type="radio" name="sample_to_fastq" value="3"> Em linhas gerais</label>
+          <label class="pilot-option"><input type="radio" name="sample_to_fastq" value="4"> Com segurança</label>
+          <label class="pilot-option"><input type="radio" name="sample_to_fastq" value="5"> Com total segurança</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="pilot-question">
+        <legend>9. Você se sente preparado para iniciar o módulo de controle de qualidade de reads?</legend>
+        <div class="pilot-scale">
+          <label class="pilot-option"><input type="radio" name="readiness" value="1" required> Nada preparado</label>
+          <label class="pilot-option"><input type="radio" name="readiness" value="2"> Pouco preparado</label>
+          <label class="pilot-option"><input type="radio" name="readiness" value="3"> Parcialmente preparado</label>
+          <label class="pilot-option"><input type="radio" name="readiness" value="4"> Preparado</label>
+          <label class="pilot-option"><input type="radio" name="readiness" value="5"> Muito preparado</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="pilot-question">
+        <legend>10. Você recomendaria este módulo a outra pessoa que está começando em bioinformática?</legend>
+        <div class="pilot-scale">
+          <label class="pilot-option"><input type="radio" name="recommendation" value="1" required> Certamente não</label>
+          <label class="pilot-option"><input type="radio" name="recommendation" value="2"> Provavelmente não</label>
+          <label class="pilot-option"><input type="radio" name="recommendation" value="3"> Talvez</label>
+          <label class="pilot-option"><input type="radio" name="recommendation" value="4"> Provavelmente sim</label>
+          <label class="pilot-option"><input type="radio" name="recommendation" value="5"> Certamente sim</label>
+        </div>
+      </fieldset>
+
+      <div class="pilot-submit-row">
+        <p>Envio anônimo. Não solicitamos nome, e-mail ou instituição.</p>
+        <button class="primary-btn" type="submit" id="pilotSubmit">Enviar avaliação do módulo</button>
+      </div>
+      <div class="pilot-status" id="pilotStatus" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+  <footer>LABIO.NETWORK · Formação em Bioinformática · FBIO-01</footer>
+</main>
+</div>
+
+<script>
+const BANKS = [[["O que um sequenciador detecta diretamente durante o processo de sequenciamento?", ["Letras A, C, G e T impressas na molécula", "Eventos físicos ou químicos associados à molécula", "Genes completos previamente identificados", "Proteínas produzidas pela célula"], 1], ["O que é uma biblioteca de sequenciamento?", ["Uma coleção de programas de bioinformática", "Um banco público de sequências", "Um conjunto de moléculas preparadas para serem processadas pelo sequenciador", "Apenas o arquivo FASTQ final"], 2], ["O processo de separar posteriormente as reads de acordo com seus índices é chamado de:", ["demultiplexação", "tradução", "montagem", "replicação"], 0], ["Qual é uma função técnica dos adaptadores?", ["Modificar permanentemente o genoma", "Permitir interação da molécula com componentes do sistema de sequenciamento", "Substituir o DNA original", "Determinar automaticamente a espécie"], 1], ["Qual é o principal objetivo de índices ou barcodes?", ["Aumentar o comprimento do DNA", "Distinguir amostras sequenciadas conjuntamente", "Converter RNA em proteína", "Eliminar a preparação da biblioteca"], 1], ["O que significa multiplexação?", ["Combinar diferentes amostras em uma mesma corrida", "Separar computacionalmente reads", "Montar cromossomos", "Transformar FASTQ em FASTA"], 0]], [["Qual tecnologia está tradicionalmente associada à primeira geração de sequenciamento?", ["PacBio", "Oxford Nanopore", "Sanger", "Illumina NovaSeq"], 2], ["Uma característica central das tecnologias NGS de segunda geração é:", ["Produção de apenas uma read", "Sequenciamento massivamente paralelo", "Ausência de processamento computacional", "Leitura exclusiva de proteínas"], 1], ["No sequenciamento Illumina, a identificação das bases está associada principalmente a:", ["Alterações de corrente em nanoporo", "Sequenciamento por síntese com detecção de sinais", "Espectrometria de massas", "Tradução ribossomal"], 1], ["No método de Sanger, o que ocorre quando um ddNTP é incorporado?", ["A molécula é amplificada", "A extensão daquela molécula é interrompida", "DNA vira RNA", "O fragmento passa por nanoporo"], 1], ["Por que clusters são formados em muitos sistemas Illumina?", ["Para aumentar a intensidade do sinal detectável", "Para produzir long reads", "Para substituir a biblioteca", "Para eliminar base calling"], 0], ["Qual afirmação descreve corretamente HiSeq?", ["É sinônimo de NGS", "É uma família de sequenciadores Illumina dentro do universo NGS", "É um formato de arquivo", "É um método Sanger"], 1]], [["O que significa uma corrida paired-end 2 × 150 bp?", ["O genoma possui 300 bp", "São realizadas duas leituras de ~150 bases nas extremidades do fragmento", "Existem 300 reads", "Toda molécula tem 300 bp"], 1], ["Qual tecnologia utiliza alterações de corrente elétrica durante a passagem de moléculas por um nanoporo?", ["Sanger", "Illumina", "Oxford Nanopore", "PCR"], 2], ["Long reads são particularmente úteis para:", ["Medir concentração", "Atravessar regiões repetitivas e investigar variantes estruturais", "Extrair DNA", "Substituir toda tecnologia"], 1], ["Em um experimento single-end, o fragmento é sequenciado:", ["A partir de uma extremidade", "Obrigatoriamente das duas", "Depois da montagem", "Sem produzir reads"], 0], ["Por que short reads podem ser ambíguas em regiões repetitivas?", ["Porque sempre contêm N", "Porque podem não ter contexto suficiente para indicar a cópia de origem", "Porque nenhum programa as alinha", "Porque não contêm DNA"], 1], ["Qual é a lógica central das HiFi reads?", ["Observar repetidamente a mesma molécula e construir consenso de alta precisão", "Converter proteínas em DNA", "Produzir somente reads de 150 bp", "Eliminar processamento computacional"], 0]], [["O que significa base calling?", ["Extrair DNA", "Converter o sinal observado em uma sequência provável de bases", "Montar cromossomo completo", "Remover adaptadores"], 1], ["Um escore Phred Q30 corresponde aproximadamente a:", ["30%", "70%", "99%", "99,9%"], 3], ["Uma base Q30 possui aproximadamente qual probabilidade estimada de erro?", ["10%", "1%", "0,1%", "30%"], 2], ["O que significa dizer que a escala Phred é logarítmica?", ["Diferença de 10 unidades ≈ mudança de 10× na probabilidade de erro", "Q20 e Q30 são iguais", "Phred é porcentagem direta", "Não há relação com erro"], 0], ["Qual afirmação sobre uma base Q30 está correta?", ["É garantidamente correta", "Tem confiança elevada, mas ainda pode estar errada", "Será obrigatoriamente removida", "Representa base desconhecida"], 1], ["Após uma corrida multiplexada, o que permite atribuir reads às amostras?", ["Conteúdo GC", "Índices ou barcodes", "Tamanho do genoma", "Nome do FASTA"], 1]], [["Quantas linhas possui um registro FASTQ convencional?", ["2", "3", "4", "8"], 2], ["Qual é a principal diferença entre FASTA e FASTQ?", ["FASTA não armazena DNA", "FASTQ associa qualidade às bases", "FASTQ não contém sequência", "FASTA é exclusivo de proteínas"], 1], ["Qual formato está associado ao sinal bruto em fluxos modernos Oxford Nanopore?", ["VCF", "BCL", "POD5", "GFF"], 2], ["Em um FASTQ, o que normalmente encontramos na quarta linha?", ["Identificador", "Sequência", "Qualidades codificadas em caracteres", "Genoma de referência"], 2], ["O que significa .gz em sample_R1.fastq.gz?", ["Arquivo comprimido com gzip", "Reads alinhadas", "Qualidades perdidas", "Arquivo Nanopore"], 0], ["Qual afirmação sobre BAM é correta?", ["Todo BAM é alinhado", "BAM pode armazenar registros e não implica sozinho alinhamento", "BAM é exclusivo Illumina", "BAM não armazena sequências"], 1]], [["Em montagem de novo, o objetivo principal é:", ["Reconstruir sequências maiores a partir das reads sem depender inicialmente de uma referência como estrutura principal", "Converter FASTQ em proteína", "Medir concentração", "Separar amostras"], 0], ["Um genoma de 5 Mb recebeu 500 Mb de sequência. Qual é a profundidade média teórica?", ["5×", "10×", "100×", "500×"], 2], ["Qual deve ser o principal critério para escolher uma tecnologia de sequenciamento?", ["Sempre a mais nova", "Sempre a de reads mais longas", "Pergunta biológica, amostra e desenho experimental", "Maior throughput"], 2], ["O que significa cobertura média de 100×?", ["Toda posição tem 100 reads", "Representação média ~100×, com variação local", "Genoma tem 100 bases", "Foram 100 moléculas"], 1], ["Qual situação pode ser especialmente favorecida por long reads?", ["Reconstrução de haplótipos e regiões repetitivas", "Fluorimetria", "Extração de DNA", "Preparação de tampões"], 0], ["O que caracteriza sequenciamento híbrido?", ["Combinar short reads e long reads no mesmo projeto", "Misturar DNA e proteína", "Usar só Sanger", "Eliminar QC"], 0]], [["Qual deve ser uma das primeiras etapas após o recebimento dos FASTQs?", ["Controle de qualidade", "Publicação imediata", "Excluir todas as reads curtas", "Converter tudo para FASTA"], 0], ["Qual afirmação diferencia corretamente trimming de filtragem?", ["São iguais", "Trimming pode remover partes; filtragem pode remover a read inteira", "Trimming só funciona em proteínas", "Filtragem aumenta reads"], 1], ["Por que o controle de qualidade deve ocorrer antes das análises principais?", ["Para entender características e problemas da matéria-prima", "Porque todo FASTQ tem erro fatal", "Para transformar short em long reads", "Para substituir o planejamento experimental"], 0], ["Qual conjunto pode ser avaliado por FastQC?", ["Qualidade por posição, GC e adaptadores", "Nome do pesquisador e data", "Apenas variantes estruturais", "Expressão proteica"], 0], ["Em projeto baseado em referência, qual fluxo é adequado?", ["FASTQ → QC → pré-processamento → alinhamento → BAM → análise", "FASTQ → proteína → nanoporo", "BAM → extração → FASTQ", "FASTA → microscopia"], 0], ["Se o objetivo é montagem de genoma, o FASTQ pode seguir para:", ["Um assembler, produzindo contigs que precisam ser avaliados", "Um tradutor de proteínas obrigatório", "Demultiplexação de proteínas", "Cromatograma Sanger obrigatório"], 0]]];
+const FINAL_ANSWERS = {"1": "B", "2": "B", "3": "C", "4": "B", "5": "A", "6": "B", "7": "A", "8": "C", "9": "B", "10": "B", "11": "B", "12": "C", "13": "B", "14": "D", "15": "B", "16": "C", "17": "B", "18": "C", "19": "A", "20": "B", "21": "B", "22": "C", "23": "C", "24": "C", "25": "C"};
+const STORE = "labio_fbio01_final_v3";
+
+let state = (() => {
+  try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch(e) { return {}; }
+})();
+if (!Array.isArray(state.done)) state.done=[];
+if (typeof state.unlocked!=="number") state.unlocked=0;
+if (typeof state.active!=="number") state.active=0;
+if (!state.cp) state.cp={};
+if (!state.final) state.final={passed:false,score:null};
+
+const save=()=>localStorage.setItem(STORE,JSON.stringify(state));
+const isDone=u=>state.done.includes(u);
+
+function progressPct() {
+  let completed=state.done.length + (state.final.passed?1:0);
+  return Math.round(completed/8*100);
+}
+function renderProgress() {
+  const p=progressPct();
+  document.getElementById("progressText").textContent=p+"%";
+  document.getElementById("progressFill").style.width=p+"%";
+}
+
+function showUnit(u, scroll=true) {
+  if (u>state.unlocked && u!==7) return;
+  if (u===7 && state.unlocked<7) return;
+  state.active=u; save();
+  document.querySelectorAll(".course-unit").forEach(el=>el.classList.remove("active"));
+  document.getElementById("unit"+u).classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(el=>el.classList.remove("active"));
+  document.getElementById("navUnit"+u).classList.add("active");
+  if (scroll) {
+    const top=document.getElementById("unit"+u).getBoundingClientRect().top+window.scrollY-82;
+    window.scrollTo({top,behavior:"smooth"});
+  }
+}
+
+function restoreNav() {
+  for(let u=0;u<8;u++) {
+    const nav=document.getElementById("navUnit"+u);
+    const stat=document.getElementById("navState"+u);
+    const unitStat=document.getElementById("unitStatus"+u);
+    const unlocked = u<=state.unlocked || (u===7 && state.unlocked>=7);
+    nav.disabled=!unlocked;
+    if (isDone(u) || (u===7 && state.final.passed)) {
+      stat.textContent="✓"; unitStat.textContent="Concluída"; unitStat.classList.add("done");
+    } else if (unlocked) {
+      stat.textContent="•"; unitStat.textContent="Disponível"; unitStat.classList.remove("done");
+    } else {
+      stat.textContent="▣"; unitStat.textContent="Bloqueada"; unitStat.classList.remove("done");
+    }
+  }
+  document.getElementById("nextCardText").textContent = state.final.passed ? "Liberado." : "Bloqueado. Conclua o FBIO-01 com domínio suficiente.";
+  document.getElementById("nextModuleMain").classList.toggle("unlocked",state.final.passed);
+  document.getElementById("nextModuleMain").classList.toggle("locked",!state.final.passed);
+  renderProgress();
+}
+
+document.querySelectorAll(".nav-item").forEach(btn=>btn.addEventListener("click",()=>showUnit(Number(btn.dataset.unit))));
+document.querySelectorAll(".unit-index a").forEach(a=>a.addEventListener("click",e=>{
+  e.preventDefault(); const target=document.querySelector(a.getAttribute("href")); if(target) target.scrollIntoView({behavior:"smooth",block:"start"});
+}));
+
+function shuffle(a) {
+  const x=[...a]; for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];} return x;
+}
+function pickQuestions(unit,different=false) {
+  const prev=(state.cp[unit]?.ids)||[];
+  let pool=BANKS[unit].map((q,i)=>({id:i,q:q[0],options:q[1],answer:q[2]}));
+  if(different) {
+    const alt=pool.filter(x=>!prev.includes(x.id));
+    if(alt.length>=3) pool=alt;
+  }
+  const selected=shuffle(pool).slice(0,3);
+  state.cp[unit]=state.cp[unit]||{attempt:0,ids:[]};
+  state.cp[unit].ids=selected.map(x=>x.id); save();
+  return selected;
+}
+function renderCheckpointForm(unit,questions) {
+  const stage=document.getElementById("checkpointStage"+unit);
+  stage.innerHTML="";
+  const form=document.createElement("form"); form.className="quiz-form";
+  questions.forEach((q,qi)=>{
+    const fs=document.createElement("fieldset"); fs.className="checkpoint-question"; fs.dataset.answer=q.answer;
+    fs.innerHTML=`<legend>${qi+1}. ${q.q}</legend>`;
+    q.options.forEach((opt,oi)=>{
+      const label=document.createElement("label"); label.className="answer-option";
+      label.innerHTML=`<input type="radio" name="cp${unit}q${qi}" value="${oi}"><span class="letter">${String.fromCharCode(65+oi)}</span><span>${opt}</span>`;
+      fs.appendChild(label);
+    });
+    form.appendChild(fs);
+  });
+  const btn=document.createElement("button"); btn.className="primary-btn"; btn.type="submit"; btn.textContent="Validar respostas"; form.appendChild(btn);
+  const fb=document.createElement("div"); fb.className="feedback"; form.appendChild(fb);
+  form.addEventListener("submit",e=>{
+    e.preventDefault();
+    const fsets=[...form.querySelectorAll("fieldset")];
+    let answered=0,correct=0;
+    fsets.forEach(fs=>{const s=fs.querySelector("input:checked"); if(s){answered++;if(Number(s.value)===Number(fs.dataset.answer))correct++;}});
+    if(answered<3){fb.className="feedback bad";fb.textContent="Responda às três questões antes de validar.";return;}
+    if(correct===3){
+      if(!isDone(unit)) state.done.push(unit);
+      state.unlocked=Math.max(state.unlocked,unit+1); save();
+      document.getElementById("cpState"+unit).textContent="Aprovado";
+      fb.className="feedback good"; fb.textContent="Checkpoint aprovado. A unidade seguinte foi liberada.";
+      restoreNav(); return;
+    }
+    state.cp[unit].attempt=(state.cp[unit].attempt||0)+1; save();
+    fb.className="feedback bad"; fb.textContent=`${correct}/3 corretas. A próxima tentativa terá outras questões. Pense novamente nos conceitos antes de responder.`;
+    setTimeout(()=>startReflection(unit,15,true),900);
+  });
+  stage.appendChild(form);
+}
+function startReflection(unit,seconds=30,retry=false) {
+  const stage=document.getElementById("checkpointStage"+unit);
+  stage.innerHTML=`<div class="reflection"><h4>${retry?"Antes de tentar novamente, reorganize o raciocínio.":"Antes de responder, pare por alguns instantes."}</h4>
+    <p>${retry?"Não procure decorar as alternativas anteriores. Tente explicar mentalmente os conceitos em que teve dúvida.":"Você chegou ao final da unidade. Sem voltar ao texto, tente lembrar os conceitos centrais, o que conseguiria explicar a outra pessoa e o que ainda parece menos claro."}</p>
+    <div class="timer-row"><div class="timer">${seconds}s</div><div class="timer-track"><div class="timer-fill"></div></div></div>
+    <button class="primary-btn" disabled>Iniciar checkpoint</button></div>`;
+  let remain=seconds; const timer=stage.querySelector(".timer"), fill=stage.querySelector(".timer-fill"), btn=stage.querySelector("button");
+  const iv=setInterval(()=>{remain--;timer.textContent=remain>0?remain+"s":"Pronto";fill.style.width=((seconds-remain)/seconds*100)+"%";if(remain<=0){clearInterval(iv);btn.disabled=false;}},1000);
+  btn.addEventListener("click",()=>renderCheckpointForm(unit,pickQuestions(unit,retry)));
+}
+for(let u=0;u<7;u++) startReflection(u,30,false);
+
+let finalTimerStarted=false;
+function startFinalTimer() {
+  if(finalTimerStarted)return; finalTimerStarted=true;
+  let remain=45, timer=document.getElementById("finalTimer"), fill=document.getElementById("finalTimerFill"), btn=document.getElementById("startFinal");
+  const iv=setInterval(()=>{remain--;timer.textContent=remain>0?remain+"s":"Pronto";fill.style.width=((45-remain)/45*100)+"%";if(remain<=0){clearInterval(iv);btn.disabled=false;}},1000);
+}
+document.getElementById("navUnit7").addEventListener("click",startFinalTimer);
+document.getElementById("startFinal").addEventListener("click",()=>{document.getElementById("finalReflection").hidden=true;document.getElementById("finalForm").hidden=false;});
+document.getElementById("finalForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  let answered=0,correct=0;
+  document.querySelectorAll(".final-question").forEach(fs=>{const s=fs.querySelector("input:checked");if(s){answered++;if(s.value===fs.dataset.answer)correct++;}});
+  const fb=document.getElementById("finalFeedback"), box=document.getElementById("scoreBox");
+  if(answered<25){fb.className="feedback bad";fb.textContent=`Responda às 25 questões. Faltam ${25-answered}.`;return;}
+  state.final.score=correct;
+  state.final.passed=correct>=22;
+  if(state.final.passed && !state.done.includes(7)) state.done.push(7);
+  save(); restoreNav();
+  let msg="";
+  if(correct>=22) msg="Excelente domínio dos conceitos fundamentais. Você já possui base suficiente para avançar para controle de qualidade de dados de sequenciamento.";
+  else if(correct>=18) msg="Muito bom. Os principais conceitos foram compreendidos, mas vale revisar FASTQ, Phred, paired-end e diferenças entre plataformas.";
+  else if(correct>=13) msg="Você compreendeu parte importante do conteúdo, mas ainda existem lacunas. Revise principalmente biblioteca, base calling, formatos de arquivo e cobertura.";
+  else msg="Recomenda-se repetir o módulo antes de avançar. Concentre-se primeiro no caminho entre amostra, biblioteca, sequenciamento, sinal, read e FASTQ.";
+  box.classList.add("show"); box.innerHTML=`<strong>${correct}/25</strong><p>${msg}</p>`;
+  fb.className="feedback "+(state.final.passed?"good":"bad"); fb.textContent=state.final.passed?"Avaliação aprovada. FBIO-02 liberado.":"Avaliação ainda não atingiu o critério de progressão (22 acertos).";
+  updatePilotSurveyAvailability();
+});
+
+const PILOT_ID_STORE="labio_fbio01_pilot_id_v1";
+const PILOT_SUBMITTED_STORE="labio_fbio01_pilot_submitted_v1";
+const pilotSurvey=document.getElementById("pilotSurvey");
+const pilotSurveyForm=document.getElementById("pilotSurveyForm");
+const pilotSurveyLock=document.getElementById("pilotSurveyLock");
+const pilotStatus=document.getElementById("pilotStatus");
+const pilotSubmit=document.getElementById("pilotSubmit");
+
+function getPilotId(){
+  let id=localStorage.getItem(PILOT_ID_STORE);
+  if(!id){
+    id=crypto.randomUUID?.()||"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,character=>{
+      const random=Math.floor(Math.random()*16);
+      return (character==="x"?random:(random&3)|8).toString(16);
+    });
+    localStorage.setItem(PILOT_ID_STORE,id);
+  }
+  return id;
+}
+function pilotValue(data,name){return Number(data.get(name)||0)}
+function updatePilotSurveyAvailability(){
+  const localPreview=["localhost","127.0.0.1"].includes(location.hostname)&&new URLSearchParams(location.search).has("pilot-preview");
+  const ready=state.final.score!==null||localPreview;
+  const submitted=localStorage.getItem(PILOT_SUBMITTED_STORE);
+  pilotSurveyLock.hidden=ready;
+  pilotSurveyForm.hidden=!ready;
+  if(!ready)return;
+  getPilotId();
+  if(submitted){
+    pilotSurvey.classList.add("submitted");
+    pilotSurveyForm.querySelectorAll("input,button").forEach(control=>control.disabled=true);
+    pilotStatus.className="pilot-status success";
+    pilotStatus.textContent="Avaliação enviada. Obrigado por participar da turma piloto.";
+  }
+}
+
+pilotSurveyForm.addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(localStorage.getItem(PILOT_SUBMITTED_STORE))return;
+  const data=new FormData(pilotSurveyForm);
+  const payload={
+    participant_id:getPilotId(),
+    prior_knowledge:pilotValue(data,"prior_knowledge"),
+    clarity:pilotValue(data,"clarity"),
+    content_sequence:pilotValue(data,"content_sequence"),
+    content_amount:pilotValue(data,"content_amount"),
+    difficulty:pilotValue(data,"difficulty"),
+    visual_support:pilotValue(data,"visual_support"),
+    navigation:pilotValue(data,"navigation"),
+    sample_to_fastq:pilotValue(data,"sample_to_fastq"),
+    readiness:pilotValue(data,"readiness"),
+    recommendation:pilotValue(data,"recommendation"),
+    tutorial_score:Number(state.final.score),
+    tutorial_passed:Boolean(state.final.passed),
+    display_context:window.self===window.top?"tela_cheia":"workspace",
+  };
+  const apiBase=["localhost","127.0.0.1"].includes(location.hostname)?`${location.protocol}//${location.hostname}:8001`:"https://api.labio.network";
+  pilotSubmit.disabled=true;
+  pilotStatus.className="pilot-status";
+  pilotStatus.textContent="Enviando avaliação…";
+  try{
+    const response=await fetch(`${apiBase}/tutorials/sequencing-basics/pilot-feedback`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    if(!response.ok)throw new Error(`HTTP ${response.status}`);
+    localStorage.setItem(PILOT_SUBMITTED_STORE,JSON.stringify({id:getPilotId(),submittedAt:new Date().toISOString()}));
+    pilotSurvey.classList.add("submitted");
+    pilotSurveyForm.querySelectorAll("input,button").forEach(control=>control.disabled=true);
+    pilotStatus.className="pilot-status success";
+    pilotStatus.textContent="Avaliação enviada. Obrigado por participar da turma piloto.";
+  }catch(error){
+    pilotSubmit.disabled=false;
+    pilotStatus.className="pilot-status error";
+    pilotStatus.textContent="Não foi possível enviar agora. Verifique a conexão e tente novamente.";
+  }
+});
+document.getElementById("resetProgress").addEventListener("click",()=>{if(confirm("Reiniciar todo o progresso deste módulo?")){localStorage.removeItem(STORE);location.reload();}});
+
+restoreNav();
+showUnit(Math.min(state.active,state.unlocked),false);
+updatePilotSurveyAvailability();
+</script>
+</body></html>

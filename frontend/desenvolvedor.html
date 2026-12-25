@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Documentação para desenvolvedores — LABIO.NETWORK</title>
+  <meta name="description" content="Arquitetura, API, SDK, integração, segurança e roadmap técnico da LABIO.NETWORK.">
+  <link rel="stylesheet" href="assets/css/ecosystem-v2.css">
+  <link rel="stylesheet" href="assets/css/developer.css">
+  <script defer src="assets/js/developer.js"></script>
+</head>
+<body class="dev-page">
+  <header class="eco-header">
+    <nav class="eco-nav-left" aria-label="Navegação institucional"><a class="eco-nav-link" href="index.html#rede">REDE ACADÊMICA</a><a class="eco-nav-link" href="index.html#instituicoes">INSTITUIÇÕES</a></nav>
+    <a class="eco-brand" href="index.html" aria-label="LABIO.NETWORK — página inicial"><span class="eco-brand-mark"></span><span>LABIO.<b>NETWORK</b></span></a>
+    <nav class="eco-nav-right" aria-label="Navegação principal"><a class="eco-nav-link" href="ecossistema.html">ECOSSISTEMA</a><a class="eco-nav-link" href="labio-node.html">LABIO Node</a><span class="dev-resource-menu"><a class="eco-nav-link" href="recursos.html">RECURSOS <span aria-hidden="true">⌄</span></a><span class="dev-resource-dropdown"><a href="recursos.html">Todos os recursos</a><a href="desenvolvedor.html#api">API</a><a href="desenvolvedor.html#sdk">SDK Python</a><a href="assets/docs/LABIO_NETWORK_White_Paper_v0.1_RevA.pdf" target="_blank" rel="noopener">White Paper</a><a href="https://github.com/BioinformaticaUDESC/LABIO.NETWORK" target="_blank" rel="noopener noreferrer">GitHub ↗</a></span></span><a class="eco-nav-link active" href="desenvolvedor.html">DESENVOLVEDOR</a><a class="eco-login" href="index.html?login=1">Entrar</a><a class="eco-signup" href="index.html?signup=1">Criar conta</a></nav>
+  </header>
+
+  <div class="dev-docbar">
+    <a class="dev-docbar-title" href="desenvolvedor.html"><span>LABIO</span> Developer Docs</a>
+    <label class="dev-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg><input type="search" placeholder="Buscar na documentação" aria-label="Buscar na documentação" data-dev-search><kbd>Ctrl K</kbd></label>
+    <div class="dev-docbar-links"><a href="https://github.com/BioinformaticaUDESC/LABIO.NETWORK" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="assets/docs/LABIO_NETWORK_White_Paper_v0.1_RevA.pdf" target="_blank" rel="noopener">White Paper</a></div>
+  </div>
+
+  <div class="dev-docs-layout">
+    <aside class="dev-sidebar" aria-label="Documentação">
+      <nav>
+        <a class="dev-side-home active" href="#visao-geral" data-doc-link>Visão geral</a>
+        <div class="dev-side-group"><span>Plataforma</span><a href="#arquitetura" data-doc-link>Arquitetura do sistema</a><a href="#fluxo" data-doc-link>Ciclo de um job</a><a href="#seguranca" data-doc-link>Segurança e governança</a></div>
+        <div class="dev-side-group"><span>Desenvolvimento</span><a href="#api" data-doc-link>API LABIO</a><a href="#sdk" data-doc-link>SDK Python</a><a href="#integracoes" data-doc-link>Compute Gateway</a></div>
+        <div class="dev-side-group"><span>Projeto</span><a href="#roadmap" data-doc-link>Roadmap</a><a href="#status" data-doc-link>Estado dos componentes</a><a href="#publicacoes" data-doc-link>Publicações e código</a></div>
+      </nav>
+      <div class="dev-sidebar-note"><span>Versão da documentação</span><strong>0.1 · Setembro de 2026</strong></div>
+    </aside>
+
+    <main class="dev-document">
+      <details class="dev-mobile-index"><summary>Navegar pela documentação</summary><nav><a href="#visao-geral">Visão geral</a><a href="#arquitetura">Arquitetura</a><a href="#fluxo">Ciclo de um job</a><a href="#api">API</a><a href="#sdk">SDK Python</a><a href="#integracoes">Compute Gateway</a><a href="#roadmap">Roadmap</a><a href="#publicacoes">Publicações</a></nav></details>
+
+      <section class="dev-doc-section dev-intro" id="visao-geral" data-doc-section>
+        <div class="dev-breadcrumb"><a href="index.html">Início</a><span>›</span><span>Developer Docs</span><span>›</span><span>Visão geral</span></div>
+        <span class="dev-eyebrow">VISÃO GERAL</span>
+        <h1>Plataforma de computação científica distribuída.</h1>
+        <p class="dev-lead">A LABIO.NETWORK conecta aplicações de bioinformática a celulares, computadores e servidores participantes. Esta documentação descreve a arquitetura, as interfaces de integração e os limites operacionais da rede.</p>
+        <div class="dev-callout"><div><strong>Documentação pública em evolução</strong><p>As interfaces apresentadas refletem a arquitetura em desenvolvimento. Recursos ainda não liberados são identificados de forma explícita.</p></div><a href="#status">Consultar estado atual</a></div>
+      </section>
+
+      <section class="dev-doc-section" id="arquitetura" data-doc-section>
+        <span class="dev-eyebrow">PLATAFORMA</span>
+        <h2>Arquitetura do sistema</h2>
+        <p>Clientes e aplicações não acessam os dispositivos diretamente. Toda solicitação passa pelo Control Plane, que autentica a origem, valida o workload, seleciona nós compatíveis e registra a execução.</p>
+        <div class="dev-definition-list"><div><dt>Workspace</dt><dd>Prepara projetos, envia jobs e reúne resultados científicos.</dd></div><div><dt>Control Plane</dt><dd>Centraliza identidade, políticas, filas, auditoria e contabilização.</dd></div><div><dt>LABIO Nodes</dt><dd>Executam tarefas compatíveis em Mobile, Desktop e Server.</dd></div><div><dt>Data e resultados</dt><dd>Armazenam entradas temporárias, saídas, proveniência e metadados.</dd></div></div>
+      </section>
+
+      <section class="dev-doc-section" id="fluxo" data-doc-section>
+        <span class="dev-eyebrow">EXECUÇÃO</span>
+        <h2>Ciclo de um job</h2>
+        <p>O fluxo separa submissão, controle e execução. Essa divisão permite ampliar a rede sem expor a infraestrutura dos participantes.</p>
+        <ol class="dev-process"><li><span>01</span><div><strong>Submissão</strong><p>O Workspace ou uma integração envia a aplicação, os parâmetros e os arquivos necessários.</p></div></li><li><span>02</span><div><strong>Validação</strong><p>O backend verifica autenticação, saldo, formato e compatibilidade do workload.</p></div></li><li><span>03</span><div><strong>Agendamento</strong><p>O scheduler seleciona um nó disponível de acordo com recursos e políticas.</p></div></li><li><span>04</span><div><strong>Execução e entrega</strong><p>O nó processa a tarefa; o resultado é validado, registrado e devolvido ao usuário.</p></div></li></ol>
+      </section>
+
+      <section class="dev-doc-section" id="seguranca" data-doc-section>
+        <span class="dev-eyebrow">GOVERNANÇA</span>
+        <h2>Segurança por separação de responsabilidades</h2>
+        <p>A rede distribui execução gerenciada, não acesso remoto aos dispositivos. Chaves, contas e projetos recebem escopos próprios; eventos relevantes permanecem auditáveis.</p>
+        <ul class="dev-check-list"><li>Autenticação e autorização por conta, projeto e aplicação.</li><li>Classificação de workloads e dados permitidos por tipo de nó.</li><li>Integridade, proveniência e rastreabilidade dos resultados.</li><li>Retenção temporária e descarte controlado dos arquivos de execução.</li></ul>
+      </section>
+
+      <section class="dev-doc-section" id="api" data-doc-section>
+        <span class="dev-eyebrow">DESENVOLVIMENTO</span>
+        <h2>API LABIO</h2>
+        <p>A API será o contrato comum para aplicações, jobs, resultados, dispositivos e créditos. A abertura pública ocorrerá depois da estabilização das rotas internas, dos limites de uso e da auditoria.</p>
+        <div class="dev-spec-table" role="table" aria-label="Escopo da API"><div class="dev-spec-head" role="row"><span role="columnheader">Área</span><span role="columnheader">Operações previstas</span></div><div role="row"><strong role="cell">Identidade</strong><span role="cell">Autenticação de aplicações, escopos e expiração de chaves</span></div><div role="row"><strong role="cell">Jobs</strong><span role="cell">Submissão, consulta, cancelamento e repetição</span></div><div role="row"><strong role="cell">Resultados</strong><span role="cell">Download, metadados, eventos e proveniência</span></div><div role="row"><strong role="cell">Consumo</strong><span role="cell">Estimativa, créditos, limites e histórico</span></div></div>
+        <p class="dev-inline-note"><strong>Disponibilidade:</strong> API pública ainda não liberada. As rotas atuais atendem aos produtos LABIO em ambiente controlado.</p>
+      </section>
+
+      <section class="dev-doc-section" id="sdk" data-doc-section>
+        <span class="dev-eyebrow">SDK PYTHON</span>
+        <h2>Integração com notebooks e pipelines</h2>
+        <p>Python será a primeira linguagem suportada. O SDK deverá encapsular autenticação, uploads, submissão, acompanhamento e recuperação dos resultados.</p>
+        <div class="dev-code-wrap"><div class="dev-code-title"><span>Exemplo conceitual</span><button type="button" data-copy-code>Copiar</button></div><pre class="dev-code"><code><span class="accent">from</span> labio <span class="accent">import</span> Network
+
+network = Network(api_key="...")
+job = network.submit(
+    app="blastn",
+    inputs={"query": "sequence.fasta"}
+)
+
+print(job.status())</code></pre></div>
+        <p class="dev-caption">O pacote público ainda não foi lançado. O exemplo registra a forma de uso planejada, não uma API estável.</p>
+      </section>
+
+      <section class="dev-doc-section" id="integracoes" data-doc-section>
+        <span class="dev-eyebrow">COMPUTE GATEWAY</span>
+        <h2>Integração com plataformas externas</h2>
+        <p>O Compute Gateway deverá receber workloads de outros serviços e convertê-los para o modelo de execução LABIO. A LABIO continuará responsável pela validação, seleção dos nós, contabilização e entrega.</p>
+        <h3>Modelos considerados</h3>
+        <ul class="dev-bullet-list"><li><strong>Uso da API:</strong> cobrança por execução ou consumo computacional.</li><li><strong>Plano institucional:</strong> projetos privados, capacidade dedicada e suporte.</li><li><strong>Intermediação:</strong> taxa sobre trabalhos externos processados e validados.</li></ul>
+      </section>
+
+      <section class="dev-doc-section" id="roadmap" data-doc-section>
+        <span class="dev-eyebrow">PROJETO</span>
+        <h2>Roadmap técnico</h2>
+        <p>As fases indicam dependências e direção técnica. Datas serão publicadas somente após validação operacional.</p>
+        <div class="dev-roadmap-list"><div class="current"><span>FASE 1 · ATUAL</span><strong>Base operacional</strong><p>Identidade, jobs, nós, resultados, créditos e auditoria.</p></div><div><span>FASE 2</span><strong>Developer Preview</strong><p>SDK Python, chaves de API, webhooks, sandbox e documentação versionada.</p></div><div><span>FASE 3</span><strong>Instituições</strong><p>Organizações, projetos privados, orçamento e capacidade dedicada.</p></div><div><span>FASE 4</span><strong>Interoperabilidade</strong><p>Compute Gateway, integração externa, cotação e repasses.</p></div></div>
+      </section>
+
+      <section class="dev-doc-section" id="status" data-doc-section>
+        <span class="dev-eyebrow">ESTADO ATUAL</span>
+        <h2>Estado dos componentes</h2>
+        <div class="dev-status-list"><div><span class="status-dot build"></span><strong>API dos produtos LABIO</strong><em>Em desenvolvimento</em></div><div><span class="status-dot spec"></span><strong>SDK Python</strong><em>Em especificação</em></div><div><span class="status-dot plan"></span><strong>Compute Gateway</strong><em>Planejado</em></div><div><span class="status-dot live"></span><strong>Documentação no GitHub</strong><em>Público</em></div></div>
+      </section>
+
+      <section class="dev-doc-section" id="publicacoes" data-doc-section>
+        <span class="dev-eyebrow">PUBLICAÇÕES</span>
+        <h2>Código e documentação pública</h2>
+        <p>A documentação pública reúne arquitetura, ciclo dos jobs, produtos, cenários de capacidade, aceleradores e política de segurança. Credenciais, endereços privados e dados pessoais permanecem fora do repositório.</p>
+        <div class="dev-publication-links"><a class="primary" href="assets/docs/LABIO_NETWORK_White_Paper_v0.1_RevA.pdf" target="_blank" rel="noopener"><span>WHITE PAPER</span><strong>Arquitetura técnica · v0.1 Rev. A</strong><small>PDF · 21 páginas · setembro de 2026</small></a><a href="https://github.com/BioinformaticaUDESC/LABIO.NETWORK" target="_blank" rel="noopener noreferrer"><span>GITHUB</span><strong>Repositório LABIO.NETWORK</strong><small>Código e documentação pública ↗</small></a></div>
+      </section>
+
+      <footer class="dev-footer"><span>© 2026 LABIO.NETWORK</span><span>Documentação técnica · versão 0.1</span></footer>
+    </main>
+
+    <aside class="dev-toc" aria-label="Nesta página"><span>NESTA PÁGINA</span><nav><a class="active" href="#visao-geral">Visão geral</a><a href="#arquitetura">Arquitetura</a><a href="#fluxo">Ciclo de um job</a><a href="#seguranca">Segurança</a><a href="#api">API LABIO</a><a href="#sdk">SDK Python</a><a href="#integracoes">Compute Gateway</a><a href="#roadmap">Roadmap</a><a href="#status">Estado atual</a><a href="#publicacoes">Publicações</a></nav><a class="dev-edit-link" href="https://github.com/BioinformaticaUDESC/LABIO.NETWORK" target="_blank" rel="noopener noreferrer">Ver no GitHub ↗</a></aside>
+  </div>
+</body>
+</html>

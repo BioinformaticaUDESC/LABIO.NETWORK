@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Autorizar LABIO Server</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root{font-family:Inter,system-ui,sans-serif;color:#071a3d;background:#f4f7fc}
+    body{min-height:100vh;margin:0;display:grid;place-items:center}
+    main{width:min(520px,calc(100% - 40px));padding:40px;border:1px solid #d9e1ef;border-radius:24px;background:#fff;box-shadow:0 18px 60px #163b7118}
+    .mark{color:#1767ff;font-weight:800;letter-spacing:.08em} h1{margin:16px 0 12px;font-size:32px} p{line-height:1.55;color:#5c6d89}
+    #googleButton{display:flex;justify-content:center;margin-top:24px;min-height:44px}
+    .status{margin-top:18px;padding:16px;border-radius:12px;background:#eef4ff;font-weight:700;color:#174fae}
+    .ok{background:#e8faf3;color:#08724e}.error{background:#fff0f0;color:#a32b2b}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark">LABIO.NETWORK</div>
+    <h1>Autorizar este servidor</h1>
+    <p>Esta etapa vincula o LABIO Server à conta que já está conectada neste navegador. Sua senha não é acessada.</p>
+    <div id="googleButton"></div>
+    <div class="status" id="status">Verificando sua sessão LABIO…</div>
+  </main>
+  <script>
+    const statusEl=document.getElementById('status');
+    const API_BASE='https://api.labio.network';
+    async function sendToServer(token){
+      try{
+        statusEl.className='status';
+        statusEl.textContent='Vinculando sua conta ao servidor…';
+        const response=await fetch('http://127.0.0.1:8765/authorize',{
+          method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({access_token:token})
+        });
+        const result=await response.json();
+        if(!response.ok||!result.ok) throw new Error(result.detail||'Não foi possível autorizar.');
+        statusEl.className='status ok';
+        statusEl.textContent=`${result.node} conectado com sucesso à ${result.account}.`;
+      }catch(error){
+        statusEl.className='status error';
+        statusEl.textContent=`Falha ao autorizar: ${error.message}`;
+      }
+    }
+    async function googleLogin(googleResponse){
+      try{
+        statusEl.className='status';
+        statusEl.textContent='Confirmando sua conta LABIO…';
+        const response=await fetch(`${API_BASE}/auth/google`,{
+          method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({
+            id_token:googleResponse.credential,device_name:'LABIO Server authorization',
+            platform:'linux-server',legal_version:'2026-08-23',terms_accepted:true,
+            privacy_accepted:true,distributed_processing_accepted:true
+          })
+        });
+        const result=await response.json();
+        if(!response.ok||!result.access_token) throw new Error(result.detail||'Login Google não concluído.');
+        localStorage.setItem('labio_access_token',result.access_token);
+        await sendToServer(result.access_token);
+      }catch(error){
+        statusEl.className='status error';
+        statusEl.textContent=`Falha no login: ${error.message}`;
+      }
+    }
+    function initGoogle(){
+      if(!window.google?.accounts?.id){setTimeout(initGoogle,150);return;}
+      google.accounts.id.initialize({
+        client_id:'811242028479-52nomca08fqh6epvtm4cc92lrt6j1uip.apps.googleusercontent.com',
+        callback:googleLogin
+      });
+      google.accounts.id.renderButton(document.getElementById('googleButton'),{
+        theme:'outline',size:'large',shape:'rectangular',text:'continue_with',width:360,locale:'pt-BR'
+      });
+      const existing=localStorage.getItem('labio_access_token');
+      if(existing) sendToServer(existing);
+      else{
+        statusEl.textContent='Confirme sua conta Google para vincular o servidor.';
+      }
+    }
+    initGoogle();
+  </script>
+</body>
+</html>

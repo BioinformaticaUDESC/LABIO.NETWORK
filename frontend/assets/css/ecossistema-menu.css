@@ -1,0 +1,234 @@
+
+/* ==========================================================
+   LABIO.NETWORK — DROPDOWN ECOSSISTEMA
+   ========================================================== */
+
+.labio-eco-nav{
+    position:relative !important;
+    display:inline-flex !important;
+    align-items:center !important;
+}
+
+.labio-eco-trigger{
+    display:inline-flex !important;
+    align-items:center !important;
+    gap:7px !important;
+
+    color:inherit !important;
+    text-decoration:none !important;
+
+    cursor:pointer !important;
+}
+
+.labio-eco-trigger::after{
+    content:"⌄";
+    position:relative;
+    top:-1px;
+
+    color:#728097;
+
+    font-size:.66rem;
+    font-weight:900;
+
+    transition:transform .18s ease;
+}
+
+.labio-eco-nav:hover .labio-eco-trigger::after,
+.labio-eco-nav.open .labio-eco-trigger::after{
+    transform:rotate(180deg);
+}
+
+
+/* MENU */
+
+.labio-eco-dropdown{
+    position:absolute;
+
+    top:calc(100% + 18px);
+    right:-22px;
+
+    width:330px;
+
+    padding:10px;
+
+    visibility:hidden;
+    opacity:0;
+
+    transform:translateY(7px);
+
+    border:1px solid #dfe5ee;
+    border-radius:17px;
+
+    background:rgba(255,255,255,.98);
+
+    box-shadow:
+        0 24px 65px rgba(30,51,91,.15),
+        0 2px 8px rgba(30,51,91,.035);
+
+    backdrop-filter:blur(20px);
+
+    transition:
+        opacity .16s ease,
+        transform .16s ease,
+        visibility .16s ease;
+
+    z-index:9999;
+}
+
+.labio-eco-nav:hover .labio-eco-dropdown,
+.labio-eco-nav:focus-within .labio-eco-dropdown,
+.labio-eco-nav.open .labio-eco-dropdown{
+    visibility:visible;
+    opacity:1;
+
+    transform:translateY(0);
+}
+
+
+/* pequeno triângulo */
+
+.labio-eco-dropdown::before{
+    content:"";
+
+    position:absolute;
+    top:-6px;
+    right:45px;
+
+    width:11px;
+    height:11px;
+
+    transform:rotate(45deg);
+
+    border-left:1px solid #dfe5ee;
+    border-top:1px solid #dfe5ee;
+
+    background:#fff;
+}
+
+
+/* ITENS */
+
+.labio-eco-drop-item{
+    position:relative;
+
+    display:grid !important;
+    grid-template-columns:38px 1fr 22px !important;
+    gap:11px !important;
+    align-items:center !important;
+
+    min-height:70px !important;
+
+    padding:10px 11px !important;
+
+    border-radius:11px !important;
+
+    color:#111827 !important;
+    text-decoration:none !important;
+
+    transition:background .16s ease !important;
+}
+
+.labio-eco-drop-item:hover{
+    background:#f5f8fe !important;
+}
+
+.labio-eco-drop-icon{
+    width:36px;
+    height:36px;
+
+    display:grid;
+    place-items:center;
+
+    border:1px solid #dce5f5;
+    border-radius:10px;
+
+    background:#eef4ff;
+
+    color:#1764ff;
+
+    font-size:.59rem;
+    font-weight:950;
+    letter-spacing:.02em;
+}
+
+.labio-eco-drop-copy strong{
+    display:block;
+
+    margin-bottom:3px;
+
+    color:#172033;
+
+    font-size:.72rem;
+    font-weight:900;
+}
+
+.labio-eco-drop-copy small{
+    display:block;
+
+    color:#7a8699;
+
+    font-size:.61rem;
+    font-weight:500;
+    line-height:1.35;
+}
+
+.labio-eco-drop-arrow{
+    color:#9aa5b5;
+
+    font-size:.8rem;
+
+    transition:
+        transform .16s ease,
+        color .16s ease;
+}
+
+.labio-eco-drop-item:hover .labio-eco-drop-arrow{
+    transform:translateX(2px);
+    color:#1764ff;
+}
+
+
+/* RODAPÉ DO MENU */
+
+.labio-eco-drop-footer{
+    margin-top:5px;
+
+    padding-top:9px;
+
+    border-top:1px solid #edf0f4;
+}
+
+.labio-eco-drop-all{
+    min-height:42px;
+
+    display:flex !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+
+    padding:0 11px !important;
+
+    border-radius:10px !important;
+
+    color:#1764ff !important;
+    text-decoration:none !important;
+
+    font-size:.65rem !important;
+    font-weight:900 !important;
+}
+
+.labio-eco-drop-all:hover{
+    background:#f4f7ff !important;
+}
+
+
+/* MOBILE */
+
+@media(max-width:900px){
+
+    .labio-eco-dropdown{
+        right:-10px;
+        width:min(330px,calc(100vw - 30px));
+    }
+
+}
+
