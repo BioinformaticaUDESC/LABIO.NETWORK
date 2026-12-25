@@ -1,0 +1,9 @@
+{
+  "name":"LABIO Mobile",
+  "short_name":"LABIO",
+  "start_url":"./index.html#home",
+  "display":"standalone",
+  "background_color":"#f7fbfd",
+  "theme_color":"#0b1730",
+  "description":"Cliente móvel da rede científica LABIO.NETWORK"
+}
