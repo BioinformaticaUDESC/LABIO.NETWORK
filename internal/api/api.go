@@ -465,6 +465,19 @@ func (s Server) Handler() http.Handler {
 		writeJSON(w, 200, map[string]any{"hardware": s.currentHardware(), "resource_policy": p})
 	})
 
+	mux.HandleFunc("DELETE /v1/resources", func(w http.ResponseWriter, r *http.Request) {
+		// Revocation must remain available even when
+		// the selected storage is unavailable.
+		if err := resources.Save(s.Config.DataDir, resources.Policy{}); err != nil {
+			writeJSON(w, 500, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, 200, map[string]any{
+			"status":          "disabled",
+			"resource_policy": resources.Policy{},
+		})
+	})
+
 	mux.HandleFunc("PUT /v1/resources", func(w http.ResponseWriter, r *http.Request) {
 		if st := s.storageStatus(); !st.Ready {
 			writeJSON(w, 409, map[string]string{"error": "selected storage is not ready: " + st.Reason})
@@ -587,19 +600,11 @@ func (s Server) Handler() http.Handler {
 			writeJSON(w, 500, map[string]string{"error": err.Error()})
 			return
 		}
-		if resp.ResourcePolicy != nil {
-			if err := resources.Validate(*resp.ResourcePolicy, s.currentHardware()); err != nil {
-				writeJSON(w, 400, map[string]string{"error": "backend resource policy rejected: " + err.Error()})
-				return
-			}
-			if err := resources.Save(s.Config.DataDir, *resp.ResourcePolicy); err != nil {
-				writeJSON(w, 500, map[string]string{"error": err.Error()})
-				return
-			}
-		}
+		// Central registration cannot grant local resources.
+		// Owner authorization remains independently controlled.
 		reg.Status = "authorized"
 		_ = state.SaveRegistration(s.Config.DataDir, reg)
-		writeJSON(w, 200, map[string]any{"status": "authorized", "server_id": resp.ServerID, "mode": resp.Mode, "organization_id": resp.OrganizationID, "resource_policy": resp.ResourcePolicy})
+		writeJSON(w, 200, map[string]any{"status": "authorized", "server_id": resp.ServerID, "mode": resp.Mode, "organization_id": resp.OrganizationID, "central_resource_policy": resp.ResourcePolicy})
 	})
 
 	return requestLog(mux)

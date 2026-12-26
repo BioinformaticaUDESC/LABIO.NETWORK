@@ -321,8 +321,17 @@ func resourcesCommand(args []string) {
 		prettyGET(localURL("/v1/resources"))
 		return
 	}
+	if args[0] == "disable" {
+		b, err := requestJSON(http.MethodDelete, localURL("/v1/resources"), nil)
+		if err != nil {
+			fatal(err.Error())
+		}
+		prettyJSON(b)
+		return
+	}
+
 	if args[0] != "set" {
-		fatal("usage: labioctl resources show|set")
+		fatal("usage: labioctl resources show|set|disable")
 	}
 	fs := flag.NewFlagSet("resources set", flag.ExitOnError)
 	cores := fs.Int("cores", 0, "shared physical CPU cores (optional)")

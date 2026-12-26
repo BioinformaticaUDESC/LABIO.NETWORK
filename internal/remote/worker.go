@@ -57,6 +57,13 @@ func (w Worker) once() {
 	for _, m := range w.Store.List() {
 		w.syncMapping(client, cred, m)
 	}
+	// Experimental safety gate: existing mappings may
+	// be synchronized, but no new remote work is admitted
+	// until authorization and runtime isolation are complete.
+	if !newRemoteJobsEnabled() {
+		return
+	}
+
 	jobs, err := client.ListRemoteJobs(cred.AccessToken, cred.ServerID)
 	if err != nil {
 		var he *backend.HTTPError
@@ -78,6 +85,10 @@ func (w Worker) once() {
 }
 
 func (w Worker) acceptNew(client *backend.Client, cred identity.Credentials, rj backend.RemoteJob) {
+	if !newRemoteJobsEnabled() {
+		return
+	}
+
 	if rj.ID == "" {
 		return
 	}
