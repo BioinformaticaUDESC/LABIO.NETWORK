@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 
 	"github.com/BioinformaticaUDESC/labio-server/internal/hardware"
+	"github.com/BioinformaticaUDESC/labio-server/internal/state"
 )
 
 type Policy struct {
@@ -48,7 +49,7 @@ func Save(dataDir string, p Policy) error {
 		return err
 	}
 	b = append(b, '\n')
-	return os.WriteFile(Path(dataDir), b, 0o640)
+	return state.AtomicWrite(Path(dataDir), b, 0o640)
 }
 
 func Validate(p Policy, hw hardware.Info) error {
