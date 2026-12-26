@@ -24,17 +24,18 @@ type GPU struct {
 }
 
 type Info struct {
-	OS                string `json:"os"`
-	Architecture      string `json:"architecture"`
-	Kernel            string `json:"kernel"`
-	Hostname          string `json:"hostname"`
-	CPUModel          string `json:"cpu_model"`
-	PhysicalCores     int    `json:"physical_cores"`
-	LogicalCPUs       int    `json:"logical_cpus"`
-	MemoryBytes       uint64 `json:"memory_bytes"`
-	StorageTotalBytes uint64 `json:"storage_total_bytes"`
-	StorageFreeBytes  uint64 `json:"storage_free_bytes"`
-	GPUs              []GPU  `json:"gpus"`
+	OS                string        `json:"os"`
+	Architecture      string        `json:"architecture"`
+	Kernel            string        `json:"kernel"`
+	Hostname          string        `json:"hostname"`
+	CPUModel          string        `json:"cpu_model"`
+	PhysicalCores     int           `json:"physical_cores"`
+	LogicalCPUs       int           `json:"logical_cpus"`
+	MemoryBytes       uint64        `json:"memory_bytes"`
+	StorageTotalBytes uint64        `json:"storage_total_bytes"`
+	StorageFreeBytes  uint64        `json:"storage_free_bytes"`
+	GPUs              []GPU         `json:"gpus"`
+	Accelerators      []Accelerator `json:"accelerators"`
 }
 
 func Detect() Info { return DetectAt("/") }
@@ -48,7 +49,7 @@ func DetectAt(storagePath string) Info {
 	return Info{
 		OS: runtime.GOOS, Architecture: runtime.GOARCH, Kernel: command("uname", "-r"), Hostname: host,
 		CPUModel: cpuModel(), PhysicalCores: physicalCores(), LogicalCPUs: runtime.NumCPU(), MemoryBytes: memoryBytes(),
-		StorageTotalBytes: total, StorageFreeBytes: free, GPUs: gpus(),
+		StorageTotalBytes: total, StorageFreeBytes: free, GPUs: gpus(), Accelerators: accelerators(),
 	}
 }
 
