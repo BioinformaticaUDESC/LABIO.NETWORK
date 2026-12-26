@@ -698,6 +698,156 @@ dialog{width:min(520px,calc(100vw - 28px));border:0;border-radius:24px;padding:0
 
 </style>
 
+
+<style id="labio-devtools-v116">
+
+.devtools-home .labio-dev-art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    position: relative;
+    min-width: 0;
+    pointer-events: none;
+}
+
+.devtools-home .labio-dev-art img {
+    display: block;
+    height: auto;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+/* SDK Python */
+
+.devtools-home .devtools-card--sdk {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.devtools-home .labio-dev-art--sdk {
+    flex: 1;
+    min-height: 290px;
+    width: 100%;
+    padding: 12px;
+    box-sizing: border-box;
+}
+
+.devtools-home .labio-dev-art--sdk img {
+    width: 340px;
+}
+
+/* API & Scheduler */
+
+.devtools-home .devtools-card--api {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+.devtools-home .devtools-card--api .devtools-card__copy {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+    padding-right: 0;
+}
+
+.devtools-home .labio-dev-art--api {
+    flex: 0 1 36%;
+    width: 36%;
+}
+
+.devtools-home .labio-dev-art--api img {
+    width: 150px;
+}
+
+/* GitHub, documentação e White Paper */
+
+.devtools-home .devtools-card--docs {
+    display: flex;
+    flex-direction: column;
+}
+
+.devtools-home .labio-dev-art--docs {
+    flex: 1;
+    min-height: 170px;
+    width: 100%;
+}
+
+.devtools-home .labio-dev-art--docs img {
+    width: 280px;
+}
+
+/* Compute Gateway */
+
+.devtools-home .devtools-card--gateway {
+    display: flex;
+    flex-direction: column;
+}
+
+.devtools-home .labio-dev-art--gateway {
+    flex: 1;
+    min-height: 290px;
+    width: 100%;
+    padding: 8px;
+    box-sizing: border-box;
+}
+
+.devtools-home .labio-dev-art--gateway img {
+    width: 350px;
+}
+
+/* Responsividade */
+
+@media (max-width: 600px) {
+
+    .devtools-home .labio-dev-art--sdk,
+    .devtools-home .labio-dev-art--gateway {
+        min-height: 220px;
+    }
+
+    .devtools-home .labio-dev-art--api {
+        flex-basis: 30%;
+        width: 30%;
+    }
+
+    .devtools-home .labio-dev-art--docs {
+        min-height: 150px;
+    }
+}
+
+</style>
+
+
+<style id="labio-status-v118">
+
+.devtools-home .devtools-status::before,
+.devtools-home .devtools-status::after {
+    display: none !important;
+    content: none !important;
+}
+
+.devtools-home .devtools-status {
+    display: inline-block !important;
+    width: fit-content;
+    color: #64748b !important;
+    background: transparent !important;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .065em;
+    text-transform: uppercase;
+    border: 0;
+    border-bottom: 1px solid #d6dee8;
+    border-radius: 0;
+    padding: 0 0 5px;
+    margin-bottom: 12px;
+    box-shadow: none !important;
+}
+
+</style>
+
 </head>
 <body>
 <header class="topbar">
@@ -978,47 +1128,26 @@ dialog{width:min(520px,calc(100vw - 28px));border:0;border-radius:24px;padding:0
 
   <div class="devtools-home__grid">
     <a class="devtools-card devtools-card--tall devtools-card--sdk" href="desenvolvedor.html#sdk">
-      <span class="devtools-card__arrow" aria-hidden="true">↗</span>
-      <div class="devtools-visual devtools-brand-visual devtools-brand-visual--python" aria-hidden="true">
-        <div class="devtools-brand-orbit"></div>
-        <div class="devtools-brand-icon"><img src="https://cdn.jsdelivr.net/npm/simple-icons@v16/icons/python.svg" alt=""></div>
-        <div class="devtools-code-lines"><i></i><i></i><i></i><i></i></div>
-        <span class="devtools-tech-label">PYTHON SDK</span>
-      </div>
-      <div class="devtools-card__copy"><span class="devtools-status devtools-status--spec">Em especificação</span><h3>SDK Python</h3><p>Cliente para autenticação, uploads, submissão, acompanhamento e recuperação dos resultados.</p></div>
-    </a>
+<span class="devtools-card__arrow" aria-hidden="true">↗</span>
+<div class="labio-dev-art labio-dev-art--sdk" aria-hidden="true"><img src="assets/images/illustrations/labio-ilustra-sdk-python-v1.svg" alt="" decoding="async"></div><div class="devtools-card__copy"><span class="devtools-status devtools-status--spec">Em especificação</span><h3>SDK Python</h3><p>Cliente para autenticação, uploads, submissão, acompanhamento e recuperação dos resultados.</p></div>
+</a>
 
     <div class="devtools-home__middle">
       <a class="devtools-card devtools-card--api" href="desenvolvedor.html#api">
-        <span class="devtools-card__arrow" aria-hidden="true">↗</span>
-        <div class="devtools-card__copy"><span class="devtools-status devtools-status--build">Em desenvolvimento</span><h3>API de jobs &amp; Scheduler</h3><p>Acesso programático a aplicações, filas, recursos, resultados e contas.</p></div>
-        <div class="devtools-official-icon devtools-official-icon--openapi" aria-hidden="true"><img src="https://cdn.jsdelivr.net/npm/simple-icons@v16/icons/openapiinitiative.svg" alt=""></div>
-      </a>
+<span class="devtools-card__arrow" aria-hidden="true">↗</span>
+<div class="devtools-card__copy"><span class="devtools-status devtools-status--build">Em desenvolvimento</span><h3>API de jobs &amp; Scheduler</h3><p>Acesso programático a aplicações, filas, recursos, resultados e contas.</p></div><div class="labio-dev-art labio-dev-art--api" aria-hidden="true"><img src="assets/images/illustrations/labio-ilustra-api-scheduler-v1.svg" alt="" decoding="async"></div>
+</a>
 
       <a class="devtools-card devtools-card--docs" href="desenvolvedor.html#publicacoes">
-        <span class="devtools-card__arrow" aria-hidden="true">↗</span>
-        <div class="devtools-card__copy"><span class="devtools-status devtools-status--live">Público</span><h3>GitHub, documentação &amp; White Paper</h3><p>Arquitetura, ciclo dos jobs, produtos, capacidade e decisões de segurança.</p></div>
-        <div class="devtools-docs-brand" aria-hidden="true">
-          <span class="devtools-doc-sheet devtools-doc-sheet--back"></span>
-          <span class="devtools-doc-sheet devtools-doc-sheet--front"><i></i><i></i><i></i></span>
-          <span class="devtools-github-mark"><img src="https://cdn.jsdelivr.net/npm/simple-icons@v16/icons/github.svg" alt=""></span>
-        </div>
-      </a>
+<span class="devtools-card__arrow" aria-hidden="true">↗</span>
+<div class="devtools-card__copy"><span class="devtools-status devtools-status--live">Público</span><h3>GitHub, documentação &amp; White Paper</h3><p>Arquitetura, ciclo dos jobs, produtos, capacidade e decisões de segurança.</p></div><div class="labio-dev-art labio-dev-art--docs" aria-hidden="true"><img src="assets/images/illustrations/labio-ilustra-docs-white-paper-v3.svg" alt="" decoding="async"></div>
+</a>
     </div>
 
     <a class="devtools-card devtools-card--tall devtools-card--gateway" href="desenvolvedor.html#integracoes">
-      <span class="devtools-card__arrow" aria-hidden="true">↗</span>
-      <div class="devtools-card__copy"><span class="devtools-status devtools-status--plan">Planejado</span><h3>Compute Gateway</h3><p>Camada de interoperabilidade para integrar workloads e marketplaces externos à capacidade LABIO.</p></div>
-      <div class="devtools-visual devtools-gateway-visual" aria-hidden="true">
-        <div class="devtools-gateway-stack"><span></span><span></span><span></span></div>
-        <div class="devtools-gateway-brands">
-          <span><img src="https://cdn.jsdelivr.net/npm/simple-icons@v16/icons/docker.svg" alt=""></span>
-          <i></i>
-          <span><img src="https://cdn.jsdelivr.net/npm/simple-icons@v16/icons/kubernetes.svg" alt=""></span>
-        </div>
-        <span class="devtools-tech-label">CONTAINER ORCHESTRATION</span>
-      </div>
-    </a>
+<span class="devtools-card__arrow" aria-hidden="true">↗</span>
+<div class="devtools-card__copy"><span class="devtools-status devtools-status--plan">Planejado</span><h3>Compute Gateway</h3><p>Camada de interoperabilidade para integrar workloads e marketplaces externos à capacidade LABIO.</p></div><div class="labio-dev-art labio-dev-art--gateway" aria-hidden="true"><img src="assets/images/illustrations/labio-ilustra-compute-gateway-v2.svg" alt="" decoding="async"></div>
+</a>
   </div>
 </section>
 
