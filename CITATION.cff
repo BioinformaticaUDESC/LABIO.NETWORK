@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software in your research, please cite it using this metadata and identify the relevant commit."
+title: "LABIO.NETWORK: Distributed Computing and Artificial Intelligence for Open Science"
+type: software
+authors:
+  - name: "UDESC Bioinformatics Laboratory"
+repository-code: "https://github.com/BioinformaticaUDESC/LABIO.NETWORK"
+url: "https://labio.network"
+abstract: "An academic research infrastructure designed to connect researchers, universities and heterogeneous computational resources for bioinformatics, computational biology and scientific artificial intelligence."
+keywords:
+  - bioinformatics
+  - distributed computing
+  - computational biology
+  - scientific artificial intelligence
+  - open science
+  - scientific reproducibility
