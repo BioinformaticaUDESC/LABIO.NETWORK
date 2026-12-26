@@ -1,0 +1,46 @@
+name: Frontend CI
+
+on:
+  push:
+    paths:
+      - 'frontend/**'
+      - 'apps/mobile-web/**'
+      - '.github/workflows/frontend-ci.yml'
+  pull_request:
+    paths:
+      - 'frontend/**'
+      - 'apps/mobile-web/**'
+      - '.github/workflows/frontend-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate JavaScript
+        shell: bash
+        run: |
+          while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            node --input-type=module --check < "$file"
+          done < <(git ls-files -z frontend apps/mobile-web | grep -zE '\.(js|mjs)$')
+
+      - name: Validate PWA manifest
+        run: python3 -m json.tool apps/mobile-web/manifest.webmanifest > /dev/null
+
+      - name: Verify entry points
+        run: |
+          test -s frontend/index.html
+          test -s frontend/workspace.html
+          test -s apps/mobile-web/index.html

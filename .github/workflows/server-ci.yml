@@ -1,0 +1,41 @@
+name: Server CI
+
+on:
+  push:
+    paths:
+      - 'apps/server/**'
+      - '.github/workflows/server-ci.yml'
+  pull_request:
+    paths:
+      - 'apps/server/**'
+      - '.github/workflows/server-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: apps/server
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/server/go.mod
+          cache: false
+
+      - name: Static analysis
+        run: go vet ./...
+
+      - name: Run tests
+        run: go test -v -cover ./...
+
+      - name: Build executables
+        run: make build
