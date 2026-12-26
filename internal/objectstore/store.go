@@ -182,6 +182,19 @@ func (s *Store) Put(
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	// Retired identifiers must never be reused.
+	if _, err := os.Lstat(s.receiptPath(id)); err == nil {
+		return empty, ErrObjectDeleted
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return empty, err
+	}
+
+	if _, err := os.Lstat(filepath.Join(s.root, ".deleting-"+id)); err == nil {
+		return empty, ErrObjectDeleted
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return empty, err
+	}
+
 	destination := filepath.Join(s.root, id)
 
 	if _, err := os.Lstat(destination); err == nil {
