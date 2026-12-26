@@ -5,6 +5,7 @@
 | Name | Role |
 |---|---|
 | Juan Philippe Teixeira | Project conception and software development |
+| Daniel Ferreira de Lima Neto | Second author; contribution details to be confirmed |
 | Miklos Maximiliano Bajay | Scientific coordination |
 
 Juan Philippe Teixeira — [ORCID](https://orcid.org/0000-0001-7323-2919).
