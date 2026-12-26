@@ -1300,11 +1300,16 @@ for(const b of document.querySelectorAll('.menu > button')) b.addEventListener('
 document.addEventListener('click',e=>{if(!e.target.closest('.menu'))document.querySelectorAll('.menu').forEach(m=>m.classList.remove('open'))});
 
 // Network artwork
+try {
 const wrap=document.getElementById('network'), W=620,H=560,cubes=[],rnd=(a,b)=>Math.random()*(b-a)+a;
 for(let i=0;i<78;i++){const d=document.createElement('div');d.className='cube'+(Math.random()>.74?' hot':'');const s=rnd(18,62),x=rnd(65,W-95),y=rnd(35,H-80);Object.assign(d.style,{width:s+'px',height:s+'px',left:x+'px',top:y+'px',opacity:rnd(.4,1),zIndex:Math.floor(y)});wrap.appendChild(d);cubes.push({x:x+s/2,y:y+s/2})}
 for(let i=0;i<14;i++){const o=document.createElement('div');o.className='orb';o.style.left=rnd(40,W-40)+'px';o.style.top=rnd(40,H-40)+'px';o.style.opacity=rnd(.25,.9);wrap.appendChild(o)}
 for(let i=0;i<cubes.length;i+=4){const a=cubes[i],b=cubes[(i+Math.floor(rnd(1,8)))%cubes.length],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<190){const l=document.createElement('div');l.className='line';l.style.left=a.x+'px';l.style.top=a.y+'px';l.style.width=len+'px';l.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';wrap.prepend(l)}}
 const vis=document.querySelector('.visual');vis.addEventListener('mousemove',e=>{const r=vis.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;wrap.style.transform=`rotateY(${x*7}deg) rotateX(${-y*7}deg) translateY(-4px)`});vis.addEventListener('mouseleave',()=>wrap.style.transform='');
+
+} catch(error) {
+    console.warn("[LABIO] Legacy artwork:", error);
+}
 
 // Dialogs
 for(const el of document.querySelectorAll('[data-open]')) el.addEventListener('click',e=>{e.preventDefault();document.getElementById(el.dataset.open).showModal()});
@@ -1312,12 +1317,47 @@ for(const el of document.querySelectorAll('[data-close]')) el.addEventListener('
 for(const d of document.querySelectorAll('dialog')) d.addEventListener('click',e=>{const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
 
 const authActions=document.getElementById('authActions'),userChip=document.getElementById('userChip'),userName=document.getElementById('userName'),avatar=document.getElementById('avatar');
-function setSession(user){if(user){localStorage.setItem('labio_session',JSON.stringify(user));authActions.style.display='none';userChip.style.display='flex';userName.textContent=user.name.split(' ')[0];avatar.textContent=user.name.trim()[0].toUpperCase()}else{localStorage.removeItem('labio_session');authActions.style.display='flex';userChip.style.display='none'}}
+// LABIO_AUTH_HOTFIX_V1191
+try {
+    localStorage.removeItem("labio_demo_user");
+} catch(error) {
+    console.warn("[LABIO] Legacy storage cleanup:", error);
+}
+
+function setSession(user){
+    const authActions = document.getElementById("authActions");
+    const userChip = document.getElementById("userChip");
+    const userName = document.getElementById("userName");
+    const avatar = document.getElementById("avatar");
+
+    if(user){
+        const safeUser = {...user};
+        delete safeUser.password;
+
+        const name = String(
+            safeUser.name || safeUser.email || "Usuario LABIO"
+        ).trim() || "Usuario LABIO";
+
+        localStorage.setItem(
+            "labio_session", JSON.stringify(safeUser)
+        );
+
+        if(authActions) authActions.style.display = "none";
+        if(userChip) userChip.style.display = "flex";
+        if(userName) userName.textContent = name.split(" ")[0];
+        if(avatar) avatar.textContent = name[0].toUpperCase();
+    }else{
+        localStorage.removeItem("labio_session");
+
+        if(authActions) authActions.style.display = "flex";
+        if(userChip) userChip.style.display = "none";
+    }
+}
 function currentUser(){try{return JSON.parse(localStorage.getItem('labio_session'))}catch(e){return null}}
 const existing=currentUser();if(existing)setSession(existing);
 
-document.getElementById('signupForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget),user={name:f.get('name'),institution:f.get('institution'),role:f.get('role'),email:f.get('email'),password:f.get('password')};localStorage.setItem('labio_demo_user',JSON.stringify(user));setSession(user);document.getElementById('signupSuccess').style.display='block';setTimeout(()=>{document.getElementById('signupDialog').close();openWorkspace()},700)});
-document.getElementById('loginForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget),msg=document.getElementById('loginSuccess');let saved=null;try{saved=JSON.parse(localStorage.getItem('labio_demo_user'))}catch(_){ }const email=f.get('email'),password=f.get('password');let user;if(saved&&saved.email===email&&saved.password===password){user=saved}else{user={name:(email||'Usuário LABIO').split('@')[0],institution:'',role:'Pesquisador',email:email||'',password:password||''}}msg.textContent='Login realizado. Abrindo seu Workspace...';msg.style.display='block';msg.style.background='#effaf5';msg.style.color='#176b4a';setSession(user);setTimeout(()=>{document.getElementById('loginDialog').close();openWorkspace()},350)});
+// Legacy demo authentication disabled.
+// Legacy demo authentication disabled.
 document.getElementById('logoutBtn').addEventListener('click',()=>setSession(null));
 
 // Aplicativos LABIO — downloads funcionais do protótipo
