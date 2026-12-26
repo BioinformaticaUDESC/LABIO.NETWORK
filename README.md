@@ -214,3 +214,80 @@ Universidade do Estado de Santa Catarina — UDESC
 [labio.network](https://labio.network)
 
 </div>
+
+<!-- LABIO_VISUAL_GALLERY_START -->
+
+## Platform Gallery
+
+The following screenshots document the LABIO.NETWORK ecosystem,
+including its scientific interfaces, mobile computing application,
+institutional infrastructure and public network inventory.
+
+### Platform Overview
+
+<p align="center">
+  <img src="docs/assets/screenshots/homepage-v11.4.webp"
+       width="100%" alt="LABIO.NETWORK institutional homepage">
+</p>
+
+*Distributed Computing and Artificial Intelligence for Open Science.*
+
+### Scientific Computing Workspace
+
+<p align="center">
+  <img src="docs/assets/screenshots/workspace.webp"
+       width="100%" alt="LABIO scientific computing workspace">
+</p>
+
+The Workspace interface brings together scientific notebooks,
+resource discovery, job management and contextual AI assistance.
+
+### Mobile Distributed Computing
+
+<p align="center">
+  <img src="docs/assets/screenshots/mobile-dashboard.webp" width="23%" alt="Mobile dashboard">
+  <img src="docs/assets/screenshots/mobile-compute-node.webp" width="23%" alt="Computational node">
+  <img src="docs/assets/screenshots/mobile-credits.webp" width="23%" alt="Computational credits">
+  <img src="docs/assets/screenshots/mobile-information.webp" width="23%" alt="Job lifecycle">
+</p>
+
+<p align="center">
+  <em>Dashboard · Resource management · Computational credits · Job lifecycle</em>
+</p>
+
+LABIO Mobile provides an Android interface for participating
+in the distributed scientific computing network.
+
+[Mobile source code](apps/mobile/) |
+[Mobile documentation](docs/products/labio-mobile.md)
+
+### Artificial Intelligence and Institutional Computing
+
+| LABIO AI | LABIO Server |
+|:---:|:---:|
+| <img src="docs/assets/screenshots/ai.webp" width="100%" alt="LABIO AI"> | <img src="docs/assets/screenshots/server.webp" width="100%" alt="LABIO Server"> |
+| Contextual scientific assistance | Institutional computing infrastructure |
+| [Documentation](docs/products/labio-ai.md) | [Source code](apps/server/) |
+
+### Scientific Ecosystem and Distributed Network
+
+| Scientific Ecosystem | Public Network Inventory |
+|:---:|:---:|
+| <img src="docs/assets/screenshots/ecosystem.webp" width="100%" alt="Scientific ecosystem"> | <img src="docs/assets/screenshots/network.webp" width="100%" alt="Public network inventory"> |
+| Data Hub, applications and workflows | Registered computing devices |
+
+The public inventory recorded 38 mobile devices and one server
+on December 25, 2026. Registration does not imply simultaneous
+availability or active scientific execution.
+
+### Scientific Whitepaper
+
+[Read the LABIO.NETWORK Whitepaper — v0.1 RevA](frontend/assets/docs/LABIO_NETWORK_White_Paper_v0.1_RevA.pdf)
+
+> **Documentation note:** Web screenshots were captured on December 25,
+> 2026. Android screenshots were captured on September 6, 2026.
+> Account identifiers have been redacted. Screenshots document
+> implemented interfaces and pilot capabilities; they do not constitute
+> independent scientific benchmarks or validation of every displayed feature.
+
+<!-- LABIO_VISUAL_GALLERY_END -->
