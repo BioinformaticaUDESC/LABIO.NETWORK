@@ -1,0 +1,17 @@
+{
+  "server_name": "lAbio Server",
+  "api_base_url": "https://api.labio.network",
+  "register_url": "https://labio.network/server/register",
+  "listen_address": "127.0.0.1:8787",
+  "data_dir": "/var/lib/labio-server",
+  "tools_manifest": "/etc/labio-server/tools.json",
+  "container_dir": "/opt/labio/containers",
+  "database_dir": "/opt/labio/databases",
+  "mode": "personal",
+  "organization_id": "",
+  "allowed_domains": [],
+  "accept_personal_jobs": true,
+  "personal_credits_enabled": true,
+  "heartbeat_seconds": 30,
+  "trusted_object_storage_origins": []
+}
