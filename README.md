@@ -19,6 +19,8 @@ Connecting researchers, universities and computational resources to accelerate s
 
 </div>
 
+[Português (Brasil)](README.pt-BR.md)
+
 ## Platform
 
 LABIO.NETWORK is an academic research infrastructure designed to federate heterogeneous computing resources for bioinformatics, computational biology and scientific AI. It aims to expand access to scientific computing through shared institutional infrastructure and voluntary resource contributions.
@@ -169,11 +171,11 @@ Capacity projections and proposed accelerator acquisitions are not deployed inve
 
 LABIO.NETWORK welcomes academic collaboration in distributed systems, computational biology, scientific software engineering, heterogeneous computing and reproducibility. Consult the [technical references](docs/references.md) for the scientific and engineering foundations.
 
-Contribution procedures and formal citation metadata are being prepared. Until a versioned citation is available, reference the repository, relevant commit and access date.
+See [Authors](AUTHORS.md), [Contributing](CONTRIBUTING.md), [Governance](GOVERNANCE.md), [Roadmap](ROADMAP.md) and [Changelog](CHANGELOG.md). Cite the software using [CITATION.cff](CITATION.cff) and identify the relevant commit.
 
 ## License
 
-The project-level license is [MIT](LICENSE). Third-party scientific software retains its respective licenses; the project license does not supersede those terms. Redistribution review and a comprehensive third-party notice inventory remain pending.
+The project-level license is [MIT](LICENSE). Third-party scientific software retains its respective licenses; the project license does not supersede those terms. See the [preliminary third-party inventory](THIRD_PARTY_NOTICES.md). Comprehensive redistribution review remains pending.
 
 ---
 
