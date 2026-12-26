@@ -40,6 +40,84 @@
     display: block;
 }
 </style>
+
+<style id="labio-product-hover-v1110">
+
+.node-product {
+    --product-accent: #1764ff;
+    --product-shadow: rgba(23,100,255,.10);
+    position: relative;
+    transition:
+        transform .32s cubic-bezier(.22,1,.36,1),
+        border-color .32s ease,
+        box-shadow .32s ease,
+        background-color .32s ease;
+}
+
+.node-product:nth-child(1) {
+    --product-accent: #0d9488;
+    --product-shadow: rgba(13,148,136,.12);
+}
+
+.node-product:nth-child(2) {
+    --product-accent: #1764ff;
+    --product-shadow: rgba(23,100,255,.12);
+}
+
+.node-product:nth-child(3) {
+    --product-accent: #7c5ce7;
+    --product-shadow: rgba(124,92,231,.12);
+}
+
+.node-product .node-product-icon,
+.node-product .labio-product-brand,
+.node-product img {
+    transition: transform .4s cubic-bezier(.22,1,.36,1);
+}
+
+.node-product h3,
+.node-product a {
+    transition: color .25s ease, transform .25s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+    .node-product:hover {
+        transform: translateY(-6px);
+        border-color: var(--product-accent);
+        box-shadow: 0 16px 36px var(--product-shadow);
+        background-color: #fff;
+    }
+
+    .node-product:hover img {
+        transform: translateY(-5px) scale(1.10);
+    }
+
+    .node-product:hover h3 {
+        color: var(--product-accent);
+    }
+
+    .node-product:hover a {
+        color: var(--product-accent);
+        transform: translateX(4px);
+    }
+}
+
+.node-product:focus-within {
+    border-color: var(--product-accent);
+    box-shadow: 0 8px 24px var(--product-shadow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .node-product,
+    .node-product * {
+        transition: none !important;
+        transform: none !important;
+    }
+}
+
+</style>
+
 </head><body>
 <header class="eco-header"><nav class="eco-nav-left"><details class="network-nav-menu"><summary class="eco-nav-link network-nav-trigger">REDE ACADÊMICA <span class="network-nav-chevron">⌄</span></summary><div class="network-nav-dropdown"><a href="como-funciona.html">Como funciona</a><a href="pesquisadores.html">Pesquisadores</a><a href="comunidade.html">Comunidade</a><a href="instituicoes.html">Instituições</a><a href="nos-da-rede.html">Nós da rede</a></div></details><a class="eco-nav-link" href="ecossistema.html">ECOSSISTEMA</a></nav><a class="eco-brand" href="index.html"><span class="eco-brand-mark"></span><span>LABIO.<b>NETWORK</b></span></a><nav class="eco-nav-right"><a class="eco-nav-link active" href="labio-node.html">LABIO NODE</a><a class="eco-nav-link" href="desenvolvedor.html">DESENVOLVEDOR</a><a class="eco-login" href="index.html?login=1">Entrar</a><a class="eco-signup" href="index.html?signup=1">Criar conta</a></nav></header>
 <style>.node-hero{min-height:430px;padding:54px 56px;border-radius:22px;grid-template-columns:1.08fr .92fr;gap:52px;box-shadow:none}.node-hero h1{font-size:clamp(2.8rem,4.5vw,4.7rem);line-height:1;letter-spacing:-.05em;margin:20px 0}.node-lead{font-size:1rem;line-height:1.68}.node-visual{min-height:280px;padding:30px;border:1px solid #dce4ef;border-radius:18px;background:#f3f6fa;color:var(--node-ink)}.node-visual small{color:#75859a}.node-visual h3{font-size:1.15rem}.node-stat{padding:15px;border:1px solid #d9e2ec;background:#fff}.node-stat b{color:var(--node-ink);font-size:1rem}.node-stat span{color:#6e7d91}.node-online{color:var(--node-blue)!important}.node-section{padding:84px 0}.node-product{min-height:300px;border-radius:16px;box-shadow:none}.node-note{margin-top:75px;border-radius:18px;background:#eef4ff}@media(max-width:1180px){.eco-header{padding-left:24px;padding-right:24px}.eco-nav-left,.eco-nav-right{gap:14px}.eco-login{display:none}}@media(max-width:900px){.node-hero{grid-template-columns:1fr;padding:44px 30px;gap:34px}.node-visual{min-height:250px}}@media(max-width:600px){.node-hero{padding:36px 22px}.node-hero h1{font-size:2.8rem}}</style>

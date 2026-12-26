@@ -1919,5 +1919,48 @@ html, body { min-height:100%; }
 <script src="assets/js/home-footer-reveal.js?v=20260913-11"></script>
 <script src="assets/js/home-platform-stack.js?v=20260912-6"></script>
 <script src="assets/js/labio-hero-v11.js?v=20261225-2-2"></script>
+
+<script id="labio-auth-deeplink-v1">
+(function(){
+    function openRequestedAuth(){
+        const params = new URLSearchParams(location.search);
+        const auth = params.get("auth");
+
+        const ids = {
+            login: "loginDialog",
+            signup: "signupDialog"
+        };
+
+        if (!Object.hasOwn(ids, auth)) return;
+
+        const dialog = document.getElementById(ids[auth]);
+
+        if (dialog && !dialog.open) {
+            dialog.showModal();
+            params.delete("auth");
+
+            const query = params.toString();
+
+            history.replaceState(
+                history.state,
+                "",
+                location.pathname +
+                (query ? "?" + query : "") +
+                location.hash
+            );
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded", openRequestedAuth,
+            {once: true}
+        );
+    } else {
+        openRequestedAuth();
+    }
+})();
+</script>
+
 </body>
 </html>
