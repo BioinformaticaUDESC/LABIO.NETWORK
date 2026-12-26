@@ -13,6 +13,15 @@ Connecting researchers, universities and computational resources to accelerate s
 ![Status](https://img.shields.io/badge/status-active%20R%26D-0B2447)
 [![License](https://img.shields.io/badge/project%20license-MIT-6B7280)](LICENSE)
 
+[![Backend CI](https://github.com/BioinformaticaUDESC/LABIO.NETWORK/actions/workflows/backend-ci.yml/badge.svg?branch=recovery/ecosystem-20261225)](https://github.com/BioinformaticaUDESC/LABIO.NETWORK/actions/workflows/backend-ci.yml?query=branch%3Arecovery%2Fecosystem-20261225)
+[![Frontend CI](https://github.com/BioinformaticaUDESC/LABIO.NETWORK/actions/workflows/frontend-ci.yml/badge.svg?branch=recovery/ecosystem-20261225)](https://github.com/BioinformaticaUDESC/LABIO.NETWORK/actions/workflows/frontend-ci.yml?query=branch%3Arecovery%2Fecosystem-20261225)
+[![Server CI](https://github.com/BioinformaticaUDESC/LABIO.NETWORK/actions/workflows/server-ci.yml/badge.svg?branch=recovery/ecosystem-20261225)](https://github.com/BioinformaticaUDESC/LABIO.NETWORK/actions/workflows/server-ci.yml?query=branch%3Arecovery%2Fecosystem-20261225)
+[![Mobile TypeScript CI](https://github.com/BioinformaticaUDESC/LABIO.NETWORK/actions/workflows/mobile-ci.yml/badge.svg?branch=recovery/ecosystem-20261225)](https://github.com/BioinformaticaUDESC/LABIO.NETWORK/actions/workflows/mobile-ci.yml?query=branch%3Arecovery%2Fecosystem-20261225)
+
+[![AI CI](https://github.com/BioinformaticaUDESC/LABIO.NETWORK/actions/workflows/ai-ci.yml/badge.svg?branch=recovery/ecosystem-20261225)](https://github.com/BioinformaticaUDESC/LABIO.NETWORK/actions/workflows/ai-ci.yml?query=branch%3Arecovery%2Fecosystem-20261225)
+[![Security CI](https://github.com/BioinformaticaUDESC/LABIO.NETWORK/actions/workflows/security-ci.yml/badge.svg?branch=recovery/ecosystem-20261225)](https://github.com/BioinformaticaUDESC/LABIO.NETWORK/actions/workflows/security-ci.yml?query=branch%3Arecovery%2Fecosystem-20261225)
+[![Documentation CI](https://github.com/BioinformaticaUDESC/LABIO.NETWORK/actions/workflows/documentation-ci.yml/badge.svg?branch=recovery/ecosystem-20261225)](https://github.com/BioinformaticaUDESC/LABIO.NETWORK/actions/workflows/documentation-ci.yml?query=branch%3Arecovery%2Fecosystem-20261225)
+
 **Universidade do Estado de Santa Catarina — UDESC · Brazil**
 
 [Platform](#platform) · [Architecture](#architecture) · [Scientific software](#scientific-software) · [Source code](#source-code) · [Getting started](#getting-started) · [Roadmap](#roadmap)
@@ -98,6 +107,22 @@ The recovered Android source contains 22 module directories. These represent int
 
 [Explore module source](apps/mobile/modules/). Native dependencies, upstream patches, licensing and scientific benchmarks require further review.
 
+## Continuous integration
+
+Seven independent GitHub Actions workflows validate the recovered ecosystem. The initial run on 25 December 2026 passed all seven checks at commit `0cd0a1e`.
+
+| Workflow | Validation scope |
+|---|---|
+| Backend | Python syntax and isolated unit tests; PostgreSQL pairing integration excluded |
+| Frontend | External JavaScript syntax, PWA manifest and entry points |
+| Server | Go static analysis, tests and executable builds |
+| Mobile | Locked npm dependencies, TypeScript and ESLint; no native Android build |
+| AI | Python syntax only |
+| Security | Gitleaks scan of the current source tree |
+| Documentation | Citation CFF validation and required document presence |
+
+These checks do not certify scientific accuracy, complete security, native module reproducibility or production deployment readiness. Workflows do not deploy services. See [workflow definitions](.github/workflows/) and [execution history](https://github.com/BioinformaticaUDESC/LABIO.NETWORK/actions).
+
 ## Technology stack
 
 | Layer | Recovered implementation |
@@ -116,6 +141,7 @@ Kubernetes, Kueue, Nextflow, portable runtimes and large-scale accelerator feder
 
 ```text
 LABIO.NETWORK/
+├── .github/workflows/ # Continuous integration
 ├── backend/          # Control API and database migrations
 ├── frontend/         # Website, Workspace and educational resources
 ├── apps/
