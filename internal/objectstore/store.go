@@ -29,6 +29,9 @@ var (
 )
 
 type Store struct {
+	auditKey        Key
+	auditConfigured bool
+
 	root string
 	keys KeyManager
 

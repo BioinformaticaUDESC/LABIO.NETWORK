@@ -32,6 +32,9 @@ var (
 )
 
 type DeletionReceipt struct {
+	AuditVersion   int    `json:"audit_version"`
+	Authentication string `json:"authentication"`
+
 	Version int `json:"version"`
 
 	ObjectIdentity string `json:"object_identity"`
@@ -115,6 +118,15 @@ func ensurePrivateDirectory(path string) error {
 func (s *Store) saveReceipt(
 	receipt DeletionReceipt,
 ) error {
+	if !s.auditConfigured {
+		return ErrAuditUnavailable
+	}
+
+	if err := authenticateReceipt(
+		&receipt, s.auditKey,
+	); err != nil {
+		return err
+	}
 
 	if !validObjectIdentity(
 		receipt.ObjectIdentity,
@@ -220,6 +232,16 @@ func (s *Store) loadReceipt(
 
 	if err := json.Unmarshal(
 		encoded, &receipt,
+	); err != nil {
+		return receipt, err
+	}
+
+	if !s.auditConfigured {
+		return receipt, ErrAuditUnavailable
+	}
+
+	if err := verifyReceiptAuthentication(
+		receipt, s.auditKey,
 	); err != nil {
 		return receipt, err
 	}
@@ -380,6 +402,12 @@ func (s *Store) finishDeletion(
 	receipt.Status = DeletionComplete
 	receipt.DeletedAt = &now
 
+	if err := authenticateReceipt(
+		&receipt, s.auditKey,
+	); err != nil {
+		return receipt, err
+	}
+
 	if err := s.saveReceipt(receipt); err != nil {
 		return receipt, err
 	}
@@ -390,6 +418,9 @@ func (s *Store) finishDeletion(
 func (s *Store) deleteExpiredLocked(
 	ctx KeyContext,
 ) (DeletionReceipt, error) {
+	if !s.auditConfigured {
+		return DeletionReceipt{}, ErrAuditUnavailable
+	}
 
 	var empty DeletionReceipt
 

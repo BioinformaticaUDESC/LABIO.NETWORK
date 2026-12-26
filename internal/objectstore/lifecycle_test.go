@@ -21,6 +21,18 @@ func lifecycleFixture(t *testing.T) (
 
 	store, ctx := storeFixture(t)
 
+	auditKey, err := GenerateKey()
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := store.ConfigureAuditKey(
+		auditKey,
+	); err != nil {
+		t.Fatal(err)
+	}
+
 	now := time.Now().UTC().Truncate(
 		time.Second,
 	)
