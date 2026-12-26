@@ -12,15 +12,16 @@ import (
 )
 
 type Policy struct {
-	Configured        bool   `json:"configured"`
-	CPUCores          int    `json:"cpu_cores,omitempty"`
-	CPUThreads        int    `json:"cpu_threads"`
-	MemoryBytes       uint64 `json:"memory_bytes"`
-	StorageBytes      uint64 `json:"storage_bytes"`
-	MaxConcurrentJobs int    `json:"max_concurrent_jobs"`
-	GPUEnabled        bool   `json:"gpu_enabled"`
-	GPUIndexes        []int  `json:"gpu_indexes,omitempty"`
-	VRAMLimitBytes    uint64 `json:"vram_limit_bytes,omitempty"`
+	Configured        bool     `json:"configured"`
+	CPUCores          int      `json:"cpu_cores,omitempty"`
+	CPUThreads        int      `json:"cpu_threads"`
+	MemoryBytes       uint64   `json:"memory_bytes"`
+	StorageBytes      uint64   `json:"storage_bytes"`
+	MaxConcurrentJobs int      `json:"max_concurrent_jobs"`
+	GPUEnabled        bool     `json:"gpu_enabled"`
+	GPUIndexes        []int    `json:"gpu_indexes,omitempty"`
+	GPUIds            []string `json:"gpu_ids,omitempty"`
+	VRAMLimitBytes    uint64   `json:"vram_limit_bytes,omitempty"`
 }
 
 func Path(dataDir string) string { return filepath.Join(dataDir, "resources.json") }
@@ -65,25 +66,14 @@ func Validate(p Policy, hw hardware.Info) error {
 	if p.MemoryBytes > hw.MemoryBytes {
 		return fmt.Errorf("memory_bytes exceeds detected RAM")
 	}
-	if p.StorageBytes > hw.StorageFreeBytes && hw.StorageFreeBytes > 0 {
+	if p.StorageBytes > hw.StorageFreeBytes {
 		return fmt.Errorf("storage_bytes exceeds currently available storage")
 	}
 	if p.MaxConcurrentJobs < 0 {
 		return errors.New("max_concurrent_jobs cannot be negative")
 	}
-	if p.GPUEnabled && len(hw.GPUs) == 0 {
-		return errors.New("GPU sharing requested but no GPU was detected")
-	}
-	if p.GPUEnabled && len(p.GPUIndexes) == 0 {
-		return errors.New("GPU sharing requires at least one gpu index")
-	}
-	for _, idx := range p.GPUIndexes {
-		if idx < 0 || idx >= len(hw.GPUs) {
-			return fmt.Errorf("gpu index %d is invalid", idx)
-		}
-		if p.VRAMLimitBytes > 0 && hw.GPUs[idx].MemoryBytes > 0 && p.VRAMLimitBytes > hw.GPUs[idx].MemoryBytes {
-			return fmt.Errorf("vram_limit_bytes exceeds detected VRAM for gpu index %d", idx)
-		}
+	if err := ValidateGPUAuthorization(p, hw); err != nil {
+		return err
 	}
 	if p.Configured && (p.CPUThreads == 0 || p.MemoryBytes == 0 || p.MaxConcurrentJobs == 0) {
 		return errors.New("configured policy requires cpu_threads, memory_bytes and max_concurrent_jobs greater than zero")
