@@ -2,11 +2,9 @@ package hardware
 
 import (
 	"bufio"
-	"bytes"
 	"fmt"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
@@ -17,6 +15,12 @@ type GPU struct {
 	Vendor      string `json:"vendor"`
 	Model       string `json:"model"`
 	MemoryBytes uint64 `json:"memory_bytes,omitempty"`
+	PCIAddress  string `json:"pci_address,omitempty"`
+	UUID        string `json:"uuid,omitempty"`
+	VendorID    string `json:"vendor_id,omitempty"`
+	DeviceID    string `json:"device_id,omitempty"`
+	Driver      string `json:"driver,omitempty"`
+	CUDAIndex   *int   `json:"cuda_index,omitempty"`
 }
 
 type Info struct {
@@ -138,82 +142,6 @@ func filesystemBytes(path string) (uint64, uint64) {
 	}
 	unit := uint64(st.Bsize)
 	return st.Blocks * unit, st.Bavail * unit
-}
-
-func gpus() []GPU {
-	var out []GPU
-	if p, err := exec.LookPath("nvidia-smi"); err == nil {
-		cmd := exec.Command(p, "--query-gpu=name,memory.total", "--format=csv,noheader,nounits")
-		if b, err := cmd.Output(); err == nil {
-			for _, line := range bytes.Split(b, []byte{'\n'}) {
-				v := strings.TrimSpace(string(line))
-				if v == "" {
-					continue
-				}
-				parts := strings.Split(v, ",")
-				g := GPU{Vendor: "NVIDIA", Model: strings.TrimSpace(parts[0])}
-				if len(parts) > 1 {
-					mib, _ := strconv.ParseUint(strings.TrimSpace(parts[1]), 10, 64)
-					g.MemoryBytes = mib * 1024 * 1024
-				}
-				out = append(out, g)
-			}
-		}
-	}
-	nvidiaCount := len(out)
-	if p, err := exec.LookPath("lspci"); err == nil {
-		if b, err := exec.Command(p).Output(); err == nil {
-			for _, line := range strings.Split(string(b), "\n") {
-				lower := strings.ToLower(line)
-				if !strings.Contains(lower, "vga compatible controller") && !strings.Contains(lower, "3d controller") {
-					continue
-				}
-				vendor := "GPU"
-				switch {
-				case strings.Contains(lower, "amd") || strings.Contains(lower, "advanced micro devices") || strings.Contains(lower, "ati"):
-					vendor = "AMD"
-				case strings.Contains(lower, "nvidia"):
-					if nvidiaCount > 0 {
-						continue
-					}
-					vendor = "NVIDIA"
-				case strings.Contains(lower, "intel"):
-					vendor = "Intel"
-				}
-				parts := strings.SplitN(line, ": ", 2)
-				model := strings.TrimSpace(line)
-				if len(parts) == 2 {
-					model = strings.TrimSpace(parts[1])
-				}
-				out = append(out, GPU{Vendor: vendor, Model: model})
-			}
-		}
-	}
-	amdVRAM := amdVRAMBytes()
-	ai := 0
-	for i := range out {
-		if out[i].Vendor == "AMD" && ai < len(amdVRAM) {
-			out[i].MemoryBytes = amdVRAM[ai]
-			ai++
-		}
-	}
-	return out
-}
-
-func amdVRAMBytes() []uint64 {
-	paths, _ := filepath.Glob("/sys/class/drm/card*/device/mem_info_vram_total")
-	var out []uint64
-	for _, p := range paths {
-		b, err := os.ReadFile(p)
-		if err != nil {
-			continue
-		}
-		v, err := strconv.ParseUint(strings.TrimSpace(string(b)), 10, 64)
-		if err == nil && v > 0 {
-			out = append(out, v)
-		}
-	}
-	return out
 }
 
 func HumanBytes(v uint64) string {
