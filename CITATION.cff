@@ -3,7 +3,13 @@ message: "If you use this software in your research, please cite it using this m
 title: "LABIO.NETWORK: Distributed Computing and Artificial Intelligence for Open Science"
 type: software
 authors:
-  - name: "UDESC Bioinformatics Laboratory"
+  - given-names: "Juan Philippe"
+    family-names: "Teixeira"
+    affiliation: "Universidade do Estado de Santa Catarina (UDESC)"
+    orcid: "https://orcid.org/0000-0001-7323-2919"
+  - given-names: "Miklos Maximiliano"
+    family-names: "Bajay"
+    affiliation: "Universidade do Estado de Santa Catarina (UDESC)"
 repository-code: "https://github.com/BioinformaticaUDESC/LABIO.NETWORK"
 url: "https://labio.network"
 abstract: "An academic research infrastructure designed to connect researchers, universities and heterogeneous computational resources for bioinformatics, computational biology and scientific artificial intelligence."
