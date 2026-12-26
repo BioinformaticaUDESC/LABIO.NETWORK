@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="frontend/assets/images/labio-network-logo.png" alt="LABIO.NETWORK" width="420">
+
 # LABIO.NETWORK
 
 ### Distributed Computing and Artificial Intelligence for Open Science
