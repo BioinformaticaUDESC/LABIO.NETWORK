@@ -37,7 +37,7 @@ func (h *Handler) serveProtected(
 	r *http.Request,
 	ledger *replay.Ledger,
 ) {
-	h.serveHTTP(w, r, ledger)
+	h.serveHTTP(w, r, ledger, nil)
 }
 
 func (h *Handler) protectedMutation(

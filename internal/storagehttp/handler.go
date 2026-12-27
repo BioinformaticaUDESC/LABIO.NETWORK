@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/BioinformaticaUDESC/labio-server/internal/globalledger"
 	"github.com/BioinformaticaUDESC/labio-server/internal/objectstore"
 	"github.com/BioinformaticaUDESC/labio-server/internal/replay"
 	"github.com/BioinformaticaUDESC/labio-server/internal/storageauth"
@@ -183,13 +184,14 @@ func (h *Handler) ServeHTTP(
 	w http.ResponseWriter,
 	r *http.Request,
 ) {
-	h.serveHTTP(w, r, nil)
+	h.serveHTTP(w, r, nil, nil)
 }
 
 func (h *Handler) serveHTTP(
 	w http.ResponseWriter,
 	r *http.Request,
 	ledger *replay.Ledger,
+	global *globalledger.Ledger,
 ) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
@@ -288,6 +290,14 @@ func (h *Handler) serveHTTP(
 	}
 
 	if r.Context().Err() != nil {
+		return
+	}
+
+	if global != nil &&
+		(permission == storageauth.Write ||
+			permission == storageauth.Renew) {
+
+		h.globalMutation(w, r, claims, ctx, global)
 		return
 	}
 

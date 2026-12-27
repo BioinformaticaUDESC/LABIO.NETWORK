@@ -260,7 +260,9 @@ func (s *Store) Put(
 		return empty, err
 	}
 
-	now := s.now().UTC()
+	// Metadata v1 and signed operation intents use
+	// whole-second retention and expiration timestamps.
+	now := s.now().UTC().Truncate(time.Second)
 
 	metadata := Metadata{
 		Version:        MetadataVersion,
