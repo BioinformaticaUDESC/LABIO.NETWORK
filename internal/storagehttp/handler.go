@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/BioinformaticaUDESC/labio-server/internal/objectstore"
+	"github.com/BioinformaticaUDESC/labio-server/internal/replay"
 	"github.com/BioinformaticaUDESC/labio-server/internal/storageauth"
 )
 
@@ -182,6 +183,14 @@ func (h *Handler) ServeHTTP(
 	w http.ResponseWriter,
 	r *http.Request,
 ) {
+	h.serveHTTP(w, r, nil)
+}
+
+func (h *Handler) serveHTTP(
+	w http.ResponseWriter,
+	r *http.Request,
+	ledger *replay.Ledger,
+) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Referrer-Policy", "no-referrer")
@@ -249,7 +258,7 @@ func (h *Handler) ServeHTTP(
 		headers[0], "Bearer ",
 	)
 
-	_, err := storageauth.Verify(
+	claims, err := storageauth.Verify(
 		h.publicKey,
 		token,
 		storageauth.Request{
@@ -279,6 +288,24 @@ func (h *Handler) ServeHTTP(
 	}
 
 	if r.Context().Err() != nil {
+		return
+	}
+
+	if ledger != nil &&
+		(permission == storageauth.Write ||
+			permission == storageauth.Renew) {
+
+		h.protectedMutation(
+			w, r, claims, ledger,
+			func(target http.ResponseWriter) {
+				if permission == storageauth.Write {
+					h.upload(target, r, ctx)
+				} else {
+					h.renew(target, r, ctx)
+				}
+			},
+		)
+
 		return
 	}
 
