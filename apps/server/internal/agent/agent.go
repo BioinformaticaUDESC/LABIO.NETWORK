@@ -77,6 +77,11 @@ func (a Agent) heartbeatOnce() {
 	}
 	hw := hardware.DetectAt(st.Path)
 
+	if err := resources.Validate(pol, hw); err != nil {
+		log.Printf("heartbeat: invalid local authorization: %v", err)
+		return
+	}
+
 	req := backend.HeartbeatRequest{
 		ServerID: cred.ServerID, DeviceID: dev.DeviceID, AgentVersion: a.Version,
 		Status: "online", Hardware: hw, ResourcePolicy: pol,
@@ -87,13 +92,9 @@ func (a Agent) heartbeatOnce() {
 		log.Printf("heartbeat: backend unavailable: %v", err)
 		return
 	}
+	// Owner authorization is local and must never be
+	// overwritten by a heartbeat response.
 	if resp.ResourcePolicy != nil {
-		if err := resources.Validate(*resp.ResourcePolicy, hw); err != nil {
-			log.Printf("heartbeat: rejected backend resource policy: %v", err)
-			return
-		}
-		if err := resources.Save(a.Config.DataDir, *resp.ResourcePolicy); err != nil {
-			log.Printf("heartbeat: cannot persist resource policy: %v", err)
-		}
+		log.Printf("heartbeat: central resource policy received; local authorization preserved")
 	}
 }

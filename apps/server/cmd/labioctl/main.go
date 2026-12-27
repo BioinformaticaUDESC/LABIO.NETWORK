@@ -321,8 +321,17 @@ func resourcesCommand(args []string) {
 		prettyGET(localURL("/v1/resources"))
 		return
 	}
+	if args[0] == "disable" {
+		b, err := requestJSON(http.MethodDelete, localURL("/v1/resources"), nil)
+		if err != nil {
+			fatal(err.Error())
+		}
+		prettyJSON(b)
+		return
+	}
+
 	if args[0] != "set" {
-		fatal("usage: labioctl resources show|set")
+		fatal("usage: labioctl resources show|set|disable")
 	}
 	fs := flag.NewFlagSet("resources set", flag.ExitOnError)
 	cores := fs.Int("cores", 0, "shared physical CPU cores (optional)")
@@ -331,7 +340,7 @@ func resourcesCommand(args []string) {
 	ram := fs.String("ram", "", "shared RAM, e.g. 64GiB")
 	storage := fs.String("storage", "", "shared storage, e.g. 500GiB")
 	jobs := fs.Int("jobs", 0, "maximum concurrent jobs")
-	gpu := fs.String("gpu", "none", "none or all")
+	gpu := fs.String("gpu", "none", "none, all, or comma-separated GPU indexes")
 	vram := fs.String("vram", "", "optional VRAM limit")
 	_ = fs.Parse(args[1:])
 	rb, err := parseBytes(*ram)
@@ -354,12 +363,12 @@ func resourcesCommand(args []string) {
 		sharedThreads = *cpuAlias
 	}
 	p := resources.Policy{Configured: true, CPUCores: *cores, CPUThreads: sharedThreads, MemoryBytes: rb, StorageBytes: sb, MaxConcurrentJobs: *jobs, VRAMLimitBytes: vb}
+	hw := hardware.Detect()
 	switch *gpu {
 	case "none":
 		p.GPUEnabled = false
 	case "all":
 		p.GPUEnabled = true
-		hw := hardware.Detect()
 		for i := range hw.GPUs {
 			p.GPUIndexes = append(p.GPUIndexes, i)
 		}
@@ -373,6 +382,17 @@ func resourcesCommand(args []string) {
 			p.GPUIndexes = append(p.GPUIndexes, i)
 		}
 	}
+	if p.GPUEnabled {
+		ids, err := resources.AuthorizeGPUIndexes(
+			hw, p.GPUIndexes,
+		)
+		if err != nil {
+			fatal(err.Error())
+		}
+		p.GPUIds = ids
+		p.GPUIndexes = nil
+	}
+
 	b, err := requestJSON(http.MethodPut, localURL("/v1/resources"), p)
 	if err != nil {
 		fatal(err.Error())

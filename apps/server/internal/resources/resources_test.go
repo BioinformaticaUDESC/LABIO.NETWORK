@@ -7,8 +7,12 @@ import (
 )
 
 func TestValidateRespectsLimits(t *testing.T) {
-	hw := hardware.Info{PhysicalCores: 8, LogicalCPUs: 16, MemoryBytes: 32 << 30, StorageFreeBytes: 100 << 30, GPUs: []hardware.GPU{{Vendor: "AMD", MemoryBytes: 16 << 30}}}
-	good := Policy{Configured: true, CPUCores: 4, CPUThreads: 8, MemoryBytes: 8 << 30, StorageBytes: 10 << 30, MaxConcurrentJobs: 2, GPUEnabled: true, GPUIndexes: []int{0}, VRAMLimitBytes: 8 << 30}
+	hw := hardware.Info{PhysicalCores: 8, LogicalCPUs: 16, MemoryBytes: 32 << 30, StorageFreeBytes: 100 << 30, GPUs: []hardware.GPU{{Vendor: "AMD",
+		VendorID:    "0x1002",
+		DeviceID:    "0x747e",
+		PCIAddress:  "0000:04:00.0",
+		MemoryBytes: 16 << 30}}}
+	good := Policy{Configured: true, CPUCores: 4, CPUThreads: 8, MemoryBytes: 8 << 30, StorageBytes: 10 << 30, MaxConcurrentJobs: 2, GPUEnabled: true, GPUIds: []string{hw.GPUs[0].StableID()}, VRAMLimitBytes: 8 << 30}
 	if err := Validate(good, hw); err != nil {
 		t.Fatalf("valid policy rejected: %v", err)
 	}
