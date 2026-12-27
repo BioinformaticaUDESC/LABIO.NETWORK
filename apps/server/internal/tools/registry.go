@@ -1,10 +1,12 @@
 package tools
 
 import (
+	"context"
 	"encoding/json"
 	"os"
 	"os/exec"
 	"strings"
+	"time"
 )
 
 type Container struct {
@@ -69,8 +71,16 @@ func Detect(m Manifest) []Status {
 				}
 			}
 			if !s.Available && len(t.Probe) > 0 {
-				cmd := exec.Command(t.Probe[0], t.Probe[1:]...)
-				if err := cmd.Run(); err == nil {
+				ctx, cancel := context.WithTimeout(
+					context.Background(), 5*time.Second,
+				)
+				cmd := exec.CommandContext(
+					ctx, t.Probe[0], t.Probe[1:]...,
+				)
+				err := cmd.Run()
+				cancel()
+
+				if err == nil {
 					s.Available, s.Path, s.Source = true, strings.Join(t.Probe, " "), "host"
 				}
 			}
@@ -83,8 +93,12 @@ func Detect(m Manifest) []Status {
 func Version(executable string) string {
 	candidates := [][]string{{"--version"}, {"-version"}, {"version"}}
 	for _, args := range candidates {
-		cmd := exec.Command(executable, args...)
+		ctx, cancel := context.WithTimeout(
+			context.Background(), 5*time.Second,
+		)
+		cmd := exec.CommandContext(ctx, executable, args...)
 		b, err := cmd.CombinedOutput()
+		cancel()
 		if err == nil && len(b) > 0 {
 			line := strings.Split(strings.TrimSpace(string(b)), "\n")[0]
 			if len(line) > 140 {

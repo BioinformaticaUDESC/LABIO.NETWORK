@@ -15,8 +15,10 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"syscall"
 	"time"
 
+	"github.com/BioinformaticaUDESC/labio-server/internal/state"
 	"github.com/BioinformaticaUDESC/labio-server/internal/storage"
 	"github.com/BioinformaticaUDESC/labio-server/internal/tools"
 )
@@ -73,7 +75,7 @@ func saveRecords(dataDir string, m map[string]ImageRecord) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(recordsPath(dataDir), append(b, '\n'), 0o640)
+	return state.AtomicWrite(recordsPath(dataDir), append(b, '\n'), 0o640)
 }
 
 func FindTool(m tools.Manifest, id string) (tools.Tool, error) {
@@ -101,12 +103,29 @@ func StatusFor(dataDir string, t tools.Tool) Status {
 		st.Reason = "container is not cached"
 		return st
 	}
+	if !t.Enabled {
+		st.Reason = "tool is disabled"
+		return st
+	}
+
+	if rec.ToolID != t.ID ||
+		rec.Source != strings.TrimSpace(t.Container.Image) ||
+		rec.Version != t.Container.Version {
+		st.Reason = "cached image does not match current manifest"
+		return st
+	}
+
 	st.Path, st.SHA256, st.SizeBytes = rec.Path, rec.SHA256, rec.SizeBytes
 	fi, err := os.Stat(rec.Path)
 	if err != nil {
 		st.Reason = "cached image is unavailable: " + err.Error()
 		return st
 	}
+	if !fi.Mode().IsRegular() {
+		st.Reason = "cached image is not a regular file"
+		return st
+	}
+
 	st.Cached = true
 	if fi.Size() != rec.SizeBytes {
 		st.Reason = "cached image size changed"
@@ -170,6 +189,28 @@ func validatePublishedSource(ctx context.Context, source string) error {
 }
 
 func Pull(ctx context.Context, dataDir string, manifest tools.Manifest, toolID string) (ImageRecord, error) {
+	if err := os.MkdirAll(dataDir, 0o750); err != nil {
+		return ImageRecord{}, err
+	}
+
+	lock, err := os.OpenFile(
+		filepath.Join(dataDir, ".container-pull.lock"),
+		os.O_CREATE|os.O_RDWR, 0o600,
+	)
+	if err != nil {
+		return ImageRecord{}, err
+	}
+	defer lock.Close()
+
+	if err := syscall.Flock(
+		int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB,
+	); err != nil {
+		return ImageRecord{}, fmt.Errorf(
+			"another container installation is active: %w", err,
+		)
+	}
+	defer syscall.Flock(int(lock.Fd()), syscall.LOCK_UN)
+
 	t, err := FindTool(manifest, toolID)
 	if err != nil {
 		return ImageRecord{}, err
@@ -220,8 +261,13 @@ func Pull(ctx context.Context, dataDir string, manifest tools.Manifest, toolID s
 		tag = "pinned"
 	}
 	dest := filepath.Join(cr.Path, safeName(t.ID)+"-"+tag+".sif")
-	tmp := strings.TrimSuffix(dest, ".sif") + ".partial.sif"
-	_ = os.Remove(tmp)
+	tempDir, err := os.MkdirTemp(cr.Path, ".labio-pull-")
+	if err != nil {
+		return ImageRecord{}, err
+	}
+	defer os.RemoveAll(tempDir)
+
+	tmp := filepath.Join(tempDir, "image.sif")
 	cmd := exec.CommandContext(ctx, apptainer, "pull", "--force", tmp, source)
 	cmd.Env = append(os.Environ(), "APPTAINER_CACHEDIR="+cacheDir, "APPTAINER_TMPDIR="+tmpDir)
 	out, err := cmd.CombinedOutput()

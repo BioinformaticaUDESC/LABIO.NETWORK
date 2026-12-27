@@ -19,11 +19,14 @@ func TestStatusForVerifiesCachedImage(t *testing.T) {
 		t.Fatal(err)
 	}
 	fi, _ := os.Stat(img)
-	recs := map[string]ImageRecord{"fastp": {ToolID: "fastp", Path: img, SHA256: hash, SizeBytes: fi.Size()}}
+	recs := map[string]ImageRecord{"fastp": {ToolID: "fastp",
+		Source:  "docker://example/fastp:1",
+		Version: "1",
+		Path:    img, SHA256: hash, SizeBytes: fi.Size()}}
 	if err := saveRecords(d, recs); err != nil {
 		t.Fatal(err)
 	}
-	tool := tools.Tool{ID: "fastp", Container: tools.Container{Image: "docker://example/fastp:1", Version: "1"}}
+	tool := tools.Tool{ID: "fastp", Enabled: true, Container: tools.Container{Image: "docker://example/fastp:1", Version: "1"}}
 	st := StatusFor(d, tool)
 	if !st.Cached || !st.Verified {
 		t.Fatalf("expected verified cache, got %+v", st)
