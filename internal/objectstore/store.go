@@ -163,6 +163,15 @@ func (s *Store) Put(
 	src io.Reader,
 	retention time.Duration,
 ) (Metadata, error) {
+	return s.put(ctx, src, retention, nil)
+}
+
+func (s *Store) put(
+	ctx KeyContext,
+	src io.Reader,
+	retention time.Duration,
+	verify func(CryptoResult) error,
+) (Metadata, error) {
 
 	var empty Metadata
 
@@ -240,6 +249,12 @@ func (s *Store) Put(
 
 	defer clear(dek[:])
 
+	if verify != nil {
+		if err := verify(result); err != nil {
+			return empty, err
+		}
+	}
+
 	if err := file.Sync(); err != nil {
 		return empty, err
 	}
@@ -309,6 +324,14 @@ func (s *Store) Put(
 
 	if err := syncDirectory(staging); err != nil {
 		return empty, err
+	}
+
+	// Revalidate cancellation and authorization immediately
+	// before publishing the encrypted object.
+	if verify != nil {
+		if err := verify(result); err != nil {
+			return empty, err
+		}
 	}
 
 	// Under the single-process store lock, publish
