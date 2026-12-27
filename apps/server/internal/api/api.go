@@ -29,11 +29,12 @@ import (
 )
 
 type Server struct {
-	Config  config.Config
-	HW      hardware.Info
-	Version string
-	Jobs    *jobengine.Engine
-	Remote  *remote.Store
+	StorageObjects http.Handler
+	Config         config.Config
+	HW             hardware.Info
+	Version        string
+	Jobs           *jobengine.Engine
+	Remote         *remote.Store
 }
 
 func (s Server) storageStatus() storage.Status {
@@ -59,7 +60,13 @@ func (s Server) currentHardware() hardware.Info {
 
 func (s Server) Handler() http.Handler {
 	mux := http.NewServeMux()
+	if s.StorageObjects != nil {
+		mux.Handle("/v1/storage/objects/", s.StorageObjects)
+	}
 
+	mux.HandleFunc("GET /v1/capabilities", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, 200, map[string]any{"profile": s.Config.Profile, "local_compute": s.Config.ComputeEnabled(), "local_encrypted_storage": s.StorageObjects != nil, "shared_storage": false, "remote_execution": false, "heartbeat": false})
+	})
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "service": "labio-server", "version": s.Version, "time": time.Now().UTC().Format(time.RFC3339)})
 	})
@@ -421,6 +428,10 @@ func (s Server) Handler() http.Handler {
 	})
 
 	mux.HandleFunc("POST /v1/containers/{tool}/pull", func(w http.ResponseWriter, r *http.Request) {
+		if !s.Config.ComputeEnabled() {
+			writeJSON(w, 403, map[string]string{"error": "local compute disabled"})
+			return
+		}
 		m, err := tools.Load(s.Config.ToolsManifest)
 		if err != nil {
 			writeJSON(w, 500, map[string]string{"error": err.Error()})
@@ -437,6 +448,10 @@ func (s Server) Handler() http.Handler {
 	})
 
 	mux.HandleFunc("POST /v1/self-test/{tool}", func(w http.ResponseWriter, r *http.Request) {
+		if !s.Config.ComputeEnabled() {
+			writeJSON(w, 403, map[string]string{"error": "local compute disabled"})
+			return
+		}
 		if r.PathValue("tool") != "fastp" {
 			writeJSON(w, 400, map[string]string{"error": "only fastp self-test is implemented in v0.5.1"})
 			return
@@ -607,7 +622,13 @@ func (s Server) Handler() http.Handler {
 		writeJSON(w, 200, map[string]any{"status": "authorized", "server_id": resp.ServerID, "mode": resp.Mode, "organization_id": resp.OrganizationID, "central_resource_policy": resp.ResourcePolicy})
 	})
 
-	return requestLog(mux)
+	return requestLog(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet && (r.URL.Path == "/v1/registration" || strings.HasPrefix(r.URL.Path, "/v1/registration/")) {
+			writeJSON(w, 403, map[string]string{"error": "registration disabled in experimental build"})
+			return
+		}
+		mux.ServeHTTP(w, r)
+	}))
 }
 
 func requestLog(next http.Handler) http.Handler {

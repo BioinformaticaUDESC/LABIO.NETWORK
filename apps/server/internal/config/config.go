@@ -3,11 +3,15 @@ package config
 import (
 	"encoding/json"
 	"errors"
+	"github.com/BioinformaticaUDESC/labio-server/internal/state"
+	"net"
 	"os"
 	"path/filepath"
 )
 
 type Config struct {
+	Profile                     string   `json:"profile"`
+	LocalCompute                bool     `json:"local_compute_enabled"`
 	ServerName                  string   `json:"server_name"`
 	APIBaseURL                  string   `json:"api_base_url"`
 	RegisterURL                 string   `json:"register_url"`
@@ -27,6 +31,7 @@ type Config struct {
 
 func Default() Config {
 	return Config{
+		Profile:          "paused",
 		ServerName:       "lAbio Server",
 		APIBaseURL:       "https://api.labio.network",
 		RegisterURL:      "https://labio.network/server/register",
@@ -73,6 +78,12 @@ func Load(path string) (Config, error) {
 	if c.HeartbeatSeconds <= 0 {
 		c.HeartbeatSeconds = 30
 	}
+	if c.Profile == "" {
+		c.Profile = "paused"
+	}
+	if err := c.ValidateProfile(); err != nil {
+		return Config{}, err
+	}
 	return c, nil
 }
 
@@ -85,5 +96,27 @@ func Save(path string, c Config) error {
 		return err
 	}
 	b = append(b, '\n')
-	return os.WriteFile(path, b, 0o640)
+	if err := c.ValidateProfile(); err != nil {
+		return err
+	}
+	return state.AtomicWrite(path, b, 0o640)
+}
+
+func (c Config) ValidateProfile() error {
+	switch c.Profile {
+	case "paused", "compute", "storage", "full":
+	default:
+		return errors.New("invalid profile")
+	}
+	if c.LocalCompute && c.Profile != "compute" && c.Profile != "full" {
+		return errors.New("local compute incompatible with profile")
+	}
+	host, _, err := net.SplitHostPort(c.ListenAddress)
+	if err != nil || net.ParseIP(host) == nil || !net.ParseIP(host).IsLoopback() {
+		return errors.New("experimental API requires numeric loopback address")
+	}
+	return nil
+}
+func (c Config) ComputeEnabled() bool {
+	return c.LocalCompute && (c.Profile == "compute" || c.Profile == "full")
 }

@@ -1,0 +1,8 @@
+CPUQuotaPerSecUSec=2s
+MemoryMax=2147483648
+DevicePolicy=closed
+DeviceAllow=/dev/fuse rw
+IPAddressAllow=127.0.0.0/8 ::1/128
+IPAddressDeny=0.0.0.0/0 ::/0
+PrivateDevices=no
+NoNewPrivileges=yes

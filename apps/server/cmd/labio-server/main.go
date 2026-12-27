@@ -2,9 +2,11 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/BioinformaticaUDESC/labio-server/internal/storagepilot"
 	"log"
 	"net/http"
 	"os"
@@ -12,19 +14,18 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/BioinformaticaUDESC/labio-server/internal/agent"
 	"github.com/BioinformaticaUDESC/labio-server/internal/api"
 	"github.com/BioinformaticaUDESC/labio-server/internal/config"
 	"github.com/BioinformaticaUDESC/labio-server/internal/hardware"
 	"github.com/BioinformaticaUDESC/labio-server/internal/identity"
 	"github.com/BioinformaticaUDESC/labio-server/internal/jobengine"
-	"github.com/BioinformaticaUDESC/labio-server/internal/remote"
 )
 
 var version = "dev"
 
 func main() {
 	configPath := flag.String("config", config.Path(), "path to configuration file")
+	storageConfig := flag.String("storage-config", "", "experimental storage configuration")
 	showVersion := flag.Bool("version", false, "print version and exit")
 	flag.Parse()
 	if *showVersion {
@@ -41,21 +42,40 @@ func main() {
 	hw := hardware.Detect()
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	engine := jobengine.New(cfg.DataDir, cfg.ToolsManifest)
-	if err := engine.Start(ctx); err != nil {
-		log.Fatalf("start job engine: %v", err)
+	var engine *jobengine.Engine
+	if cfg.ComputeEnabled() {
+		engine = jobengine.New(cfg.DataDir, cfg.ToolsManifest)
+		if err := engine.Start(ctx); err != nil {
+			log.Fatalf("start job engine: %v", err)
+		}
 	}
-	remoteStore, err := remote.Open(cfg.DataDir)
-	if err != nil {
-		log.Fatalf("open remote job state: %v", err)
+	var storageHandler http.Handler
+	if *storageConfig != "" {
+		if cfg.Profile != "storage" && cfg.Profile != "full" {
+			log.Fatal("storage requires storage or full profile")
+		}
+		raw, err := os.ReadFile(*storageConfig)
+		if err != nil {
+			log.Fatal(err)
+		}
+		var sc storagepilot.Config
+		if err = json.Unmarshal(raw, &sc); err != nil {
+			log.Fatal(err)
+		}
+		pilot, err := storagepilot.Open(sc)
+		if err != nil {
+			log.Fatal(err)
+		}
+		defer pilot.Close()
+		storageHandler = pilot.Handler
+		go pilot.Run(ctx)
 	}
 	srv := &http.Server{
 		Addr:              cfg.ListenAddress,
-		Handler:           api.Server{Config: cfg, HW: hw, Version: version, Jobs: engine, Remote: remoteStore}.Handler(),
+		Handler:           api.Server{Config: cfg, HW: hw, Version: version, Jobs: engine, StorageObjects: storageHandler}.Handler(),
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 2 * time.Hour, WriteTimeout: 2 * time.Hour, IdleTimeout: 60 * time.Second,
 	}
-	go agent.Agent{Config: cfg, Version: version}.RunHeartbeat(ctx)
-	go remote.Worker{Config: cfg, Version: version, Jobs: engine, Store: remoteStore}.Run(ctx)
+	log.Printf("experimental profile=%s; heartbeat and remote worker disabled", cfg.Profile)
 	errCh := make(chan error, 1)
 	go func() {
 		log.Printf("lAbio Server %s listening on %s; backend=%s", version, cfg.ListenAddress, cfg.APIBaseURL)
