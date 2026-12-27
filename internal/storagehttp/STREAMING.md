@@ -35,3 +35,29 @@ Pending:
 - Automatic operation reconciliation.
 - Central financial settlement.
 - Concurrent storage isolation.
+
+## Transport validation V14.1.4
+
+Synthetic HTTP-handler uploads exercise 128 MiB
+and 256 MiB objects without allocating a complete
+input buffer.
+
+Additional tests exercise large-object replay,
+truncated uploads, digest rejection and cancellation.
+
+Read deadlines are applied through the HTTP response
+controller when the transport supports them.
+
+Experimental maximum transfer duration: five minutes.
+
+Unsupported response controllers remain compatible
+with in-memory tests. A production listener must
+enforce transport timeouts independently.
+
+Heap snapshots and cumulative allocation measurements
+are diagnostic only; they are not peak-RSS measurements.
+
+The tests use in-process HTTP requests, not actual
+network sockets. TLS, socket timeout enforcement,
+slow-client behavior and long-duration upload leases
+remain pending.

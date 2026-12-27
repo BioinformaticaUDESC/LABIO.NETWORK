@@ -187,12 +187,30 @@ func (h *Handler) globalStreamingUpload(
 		return
 	}
 
+	duration := deadline.Sub(h.now())
+
+	releaseDeadline, err := applyUploadReadDeadline(
+		w, duration,
+	)
+
+	if err != nil {
+		fail(w, http.StatusServiceUnavailable,
+			"upload transport unavailable")
+		return
+	}
+
+	defer releaseDeadline()
+
+	if duration > MaxUploadTransportDuration {
+		duration = MaxUploadTransportDuration
+	}
+
 	// The transport must enforce read deadlines.
 	// Context cancellation alone cannot interrupt
 	// every arbitrary blocked reader.
 	requestContext, cancel := context.WithTimeout(
 		r.Context(),
-		deadline.Sub(h.now()),
+		duration,
 	)
 	defer cancel()
 
