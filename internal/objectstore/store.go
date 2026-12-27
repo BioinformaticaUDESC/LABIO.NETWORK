@@ -616,3 +616,6 @@ func (s *Store) RecoverToFile(
 
 	return m, nil
 }
+
+// CapacityPath identifies the object filesystem for trusted local admission.
+func (s *Store) CapacityPath() string { return s.root }

@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/BioinformaticaUDESC/labio-server/internal/capacity"
 	"github.com/BioinformaticaUDESC/labio-server/internal/globalledger"
 	"github.com/BioinformaticaUDESC/labio-server/internal/objectstore"
 	"github.com/BioinformaticaUDESC/labio-server/internal/operationintent"
@@ -278,6 +279,18 @@ func (h *Handler) globalStreamingUpload(
 		return
 	}
 
+	var reservation capacity.Reservation
+	if h.capacity != nil {
+		reservation, err = h.reserveUpload(intent)
+		if err != nil {
+			if errors.Is(err, capacity.ErrQuota) || errors.Is(err, capacity.ErrInsufficient) {
+				fail(w, http.StatusInsufficientStorage, "storage capacity denied")
+			} else {
+				fail(w, http.StatusServiceUnavailable, "reservation unavailable")
+			}
+			return
+		}
+	}
 	metadata, err := h.store.PutVerified(
 		requestContext,
 		ctx,
@@ -322,6 +335,13 @@ func (h *Handler) globalStreamingUpload(
 		return
 	}
 
+	// Keep the full conservative allowance charged until deletion reconciliation exists.
+	if h.capacity != nil {
+		if err := h.capacity.Ledger.Commit(reservation.ID, reservation.ReservedBytes, h.now()); err != nil {
+			fail(w, http.StatusServiceUnavailable, "capacity reconciliation required")
+			return
+		}
+	}
 	recorder := httptest.NewRecorder()
 
 	respond(
