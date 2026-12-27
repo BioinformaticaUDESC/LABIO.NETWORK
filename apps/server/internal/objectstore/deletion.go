@@ -828,3 +828,37 @@ func (s *Store) RunLifecycle(
 		}
 	}
 }
+
+// ConfirmedDeletion authenticates the durable receipt and checks that neither
+// the active nor retired directory remains. Missing receipts never authorize release.
+func (s *Store) ConfirmedDeletion(ctx KeyContext) (*DeletionReceipt, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	id, err := contextIdentity(ctx)
+	if err != nil {
+		return nil, err
+	}
+	r, err := s.loadReceipt(id)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if r.Context != ctx {
+		return nil, errors.New("deletion context mismatch")
+	}
+	if r.Status != DeletionComplete {
+		return nil, nil
+	}
+	for _, name := range []string{id, ".deleting-" + id} {
+		_, err = os.Lstat(filepath.Join(s.root, name))
+		if err == nil {
+			return nil, errors.New("deleted object directory still exists")
+		}
+		if !errors.Is(err, os.ErrNotExist) {
+			return nil, err
+		}
+	}
+	return &r, nil
+}

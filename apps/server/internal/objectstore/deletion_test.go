@@ -442,3 +442,34 @@ func TestDeletionWorkerCancellation(t *testing.T) {
 		t.Fatal("worker cancellation failed")
 	}
 }
+
+func TestConfirmedDeletionEvidence(t *testing.T) {
+	s, ctx, metadata, now := lifecycleFixture(t)
+	if r, e := s.ConfirmedDeletion(ctx); e != nil || r != nil {
+		t.Fatal(r, e)
+	}
+	*now = metadata.ExpiresAt
+	if _, e := s.DeleteExpired(ctx); e != nil {
+		t.Fatal(e)
+	}
+	if r, e := s.ConfirmedDeletion(ctx); e != nil || r == nil {
+		t.Fatal(r, e)
+	}
+	id, _ := contextIdentity(ctx)
+	if e := os.Mkdir(filepath.Join(s.root, id), 0700); e != nil {
+		t.Fatal(e)
+	}
+	if _, e := s.ConfirmedDeletion(ctx); e == nil {
+		t.Fatal("accepted existing directory")
+	}
+	if e := os.Remove(filepath.Join(s.root, id)); e != nil {
+		t.Fatal(e)
+	}
+	if e := os.WriteFile(s.receiptPath(id), []byte(`{}`), 0600); e != nil {
+		t.Fatal(e)
+	}
+	if _, e := s.ConfirmedDeletion(ctx); e == nil {
+		t.Fatal("accepted forged receipt")
+	}
+
+}

@@ -31,6 +31,7 @@ type Config struct {
 type Pilot struct {
 	Handler http.Handler
 	store   *objectstore.Store
+	ledger  *capacity.Ledger
 	lock    *os.File
 }
 
@@ -151,13 +152,20 @@ func Open(c Config) (*Pilot, error) {
 		return nil, e
 	}
 	ok = true
-	return &Pilot{Handler: handler, store: store, lock: lock}, nil
+	return &Pilot{Handler: handler, store: store, ledger: ledger, lock: lock}, nil
 }
 func (p *Pilot) Close() error { return p.lock.Close() }
 func (p *Pilot) Run(ctx context.Context) {
-	_ = p.store.RunLifecycle(ctx, time.Minute, false, func(_ objectstore.SweepReport, e error) {
+	_ = p.store.RunLifecycle(ctx, time.Minute, false, func(report objectstore.SweepReport, e error) {
 		if e != nil {
 			log.Printf("storage lifecycle error: %v", e)
+		}
+		n, err := p.ledger.ReconcileDeleted(p.store)
+		if err != nil {
+			log.Printf("storage quota reconciliation error: %v", err)
+		}
+		if n > 0 || report.Deleted > 0 || report.Resumed > 0 {
+			log.Printf("storage lifecycle deleted=%d resumed=%d quota_released=%d", report.Deleted, report.Resumed, n)
 		}
 	})
 }
