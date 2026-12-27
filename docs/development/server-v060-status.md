@@ -59,3 +59,14 @@ commit and reservation cancellation.
 HTTP integration, authenticated reservation state,
 physical allocation and deletion reconciliation remain
 release blockers.
+
+## Development 24 — Integrated storage capacity
+
+- Signed streaming uploads integrated with persistent capacity reservations.
+- Owner and project quotas enforced before object publication.
+- Successful uploads converted into committed storage allocations.
+- Idempotent upload replay validated.
+- Integration, concurrency, regression, static analysis and build tests passed.
+- Production activation remains disabled.
+- Interrupted operations require safe reconciliation.
+- Physical filesystem allocation and central billing remain pending.

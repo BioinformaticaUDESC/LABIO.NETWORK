@@ -24,6 +24,7 @@ const (
 )
 
 type Handler struct {
+	capacity           *CapacityConfig
 	store              *objectstore.Store
 	publicKey          ed25519.PublicKey
 	audience           string
