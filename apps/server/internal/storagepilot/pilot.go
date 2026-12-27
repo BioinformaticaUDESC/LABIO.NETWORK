@@ -27,6 +27,9 @@ type Config struct {
 	AccessPublicKey string `json:"access_public_key_hex"`
 	IntentPublicKey string `json:"intent_public_key_hex"`
 	Audience        string `json:"audience"`
+	SharedMiB       uint64 `json:"shared_mib"`
+	OwnerMiB        uint64 `json:"owner_mib"`
+	ProjectMiB      uint64 `json:"project_mib"`
 }
 type Pilot struct {
 	Handler http.Handler
@@ -56,6 +59,13 @@ func privateDir(p string) error {
 	return nil
 }
 func Open(c Config) (*Pilot, error) {
+	if c.SharedMiB == 0 && c.OwnerMiB == 0 && c.ProjectMiB == 0 {
+		c.SharedMiB, c.OwnerMiB, c.ProjectMiB = 512, 256, 128
+	}
+	if c.ProjectMiB == 0 || c.ProjectMiB > c.OwnerMiB || c.OwnerMiB > c.SharedMiB || c.SharedMiB > 1048576 {
+		return nil, errors.New("invalid storage quota hierarchy")
+	}
+
 	if c.Audience == "" {
 		return nil, errors.New("storage audience required")
 	}
@@ -145,8 +155,8 @@ func Open(c Config) (*Pilot, error) {
 	if e != nil {
 		return nil, e
 	}
-	handler, e := storagehttp.WithCapacityOperations(h, operations, storagehttp.CapacityConfig{Ledger: ledger, Policy: capacity.Policy{Enabled: true, SharedBytes: 512 * capacity.MiB, MinimumPhysicalFreeBytes: capacity.GiB}, Quotas: func(string, string) (capacity.Quotas, error) {
-		return capacity.Quotas{OwnerBytes: 256 * capacity.MiB, ProjectBytes: 128 * capacity.MiB}, nil
+	handler, e := storagehttp.WithCapacityOperations(h, operations, storagehttp.CapacityConfig{Ledger: ledger, Policy: capacity.Policy{Enabled: true, SharedBytes: c.SharedMiB * capacity.MiB, MinimumPhysicalFreeBytes: capacity.GiB}, Quotas: func(string, string) (capacity.Quotas, error) {
+		return capacity.Quotas{OwnerBytes: c.OwnerMiB * capacity.MiB, ProjectBytes: c.ProjectMiB * capacity.MiB}, nil
 	}})
 	if e != nil {
 		return nil, e
