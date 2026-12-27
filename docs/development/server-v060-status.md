@@ -47,3 +47,15 @@ Experimental source commit: 82a11fb3f26cc0da42908319935667bd3f9b4b1d
 
 Imported from the independently versioned LABIO Server
 development repository.
+
+## Development 0.6.0-dev.23
+
+Source commit: f9a2a58cac3a53cb91a6628a757c5c3695f98277
+
+Validated persistent capacity reservations, concurrent
+admission, owner quotas, project quotas, idempotent
+commit and reservation cancellation.
+
+HTTP integration, authenticated reservation state,
+physical allocation and deletion reconciliation remain
+release blockers.

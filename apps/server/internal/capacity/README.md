@@ -38,3 +38,29 @@ Pending:
 - Reservation reconciliation.
 - Storage credit settlement.
 - Production integration.
+
+## Persistent reservation ledger — dev.23
+
+Experimental durable reservations, owner and project
+quotas, serialized admission, idempotent commit and
+cancellation.
+
+Zero quota denies new reservations.
+
+Committed storage cannot be released through the
+reservation cancellation method.
+
+Current restrictions:
+
+- One ledger instance in one process only.
+- No cross-process locking or distributed consensus.
+- No authenticated ledger or rollback protection.
+- Quotas must come from trusted configuration.
+- Filesystem identity binding remains pending.
+- Physical block allocation remains pending.
+- Object publication and ledger commit are not yet
+  one recoverable transaction.
+- Deletion reconciliation remains pending.
+- Existing objects require inventory reconciliation.
+- No production HTTP integration.
+- No financial settlement.
