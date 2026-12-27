@@ -84,6 +84,15 @@ func (h *Handler) globalMutation(
 
 	intent := authorization.Intent()
 
+	// Global uploads use the verified streaming path.
+	// Renewal requests retain their bounded JSON path.
+	if action == operationintent.Upload {
+		h.globalStreamingUpload(
+			w, r, claims, ctx, ledger, authorization,
+		)
+		return
+	}
+
 	if r.ContentLength < 0 {
 		fail(w, http.StatusLengthRequired,
 			"content length required")
