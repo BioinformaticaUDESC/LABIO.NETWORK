@@ -14,11 +14,13 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/BioinformaticaUDESC/labio-server/internal/agent"
 	"github.com/BioinformaticaUDESC/labio-server/internal/api"
 	"github.com/BioinformaticaUDESC/labio-server/internal/config"
 	"github.com/BioinformaticaUDESC/labio-server/internal/hardware"
 	"github.com/BioinformaticaUDESC/labio-server/internal/identity"
 	"github.com/BioinformaticaUDESC/labio-server/internal/jobengine"
+	"github.com/BioinformaticaUDESC/labio-server/internal/state"
 )
 
 var version = "dev"
@@ -38,6 +40,11 @@ func main() {
 	}
 	if _, err := identity.Ensure(cfg.DataDir); err != nil {
 		log.Fatalf("device identity: %v", err)
+	}
+	if cfg.NetworkEnabled {
+		if err := state.EnsureAdminSecret(cfg.DataDir); err != nil {
+			log.Fatal("cannot initialize local administration credential")
+		}
 	}
 	hw := hardware.Detect()
 	ctx, cancel := context.WithCancel(context.Background())
@@ -75,7 +82,11 @@ func main() {
 		Handler:           api.Server{Config: cfg, HW: hw, Version: version, Jobs: engine, StorageObjects: storageHandler}.Handler(),
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 2 * time.Hour, WriteTimeout: 2 * time.Hour, IdleTimeout: 60 * time.Second,
 	}
-	log.Printf("experimental profile=%s; heartbeat and remote worker disabled", cfg.Profile)
+	if cfg.NetworkEnabled {
+		go (agent.Agent{Config: cfg, Version: version}).RunHeartbeat(ctx)
+	}
+	log.Printf("profile=%s; network=%t; remote worker disabled",
+		cfg.Profile, cfg.NetworkEnabled)
 	errCh := make(chan error, 1)
 	go func() {
 		log.Printf("lAbio Server %s listening on %s; backend=%s", version, cfg.ListenAddress, cfg.APIBaseURL)

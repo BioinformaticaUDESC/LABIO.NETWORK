@@ -6875,7 +6875,7 @@ job</textarea>
         <section class="panel" id="myServersPanel" style="margin:20px 0">
           <div class="panelhead"><div class="paneltitle"><h2>Meus servidores</h2><small>Servidores lAbio vinculados à sua conta por código de pareamento.</small></div><a class="btn primary" href="/server/register">+ Adicionar servidor</a></div>
           <div id="myServersList" class="my-servers-list"><p class="muted">Carregando seus servidores…</p></div>
-          <p class="muted" style="padding:0 22px 18px;margin:0;font-size:.78rem">Primeira instalação? <a href="/tutorial-labio-server.html" style="color:#1765ff;font-weight:700">Leia o tutorial do lAbio Server</a>.</p>
+          <p class="muted" style="padding:0 22px 18px;margin:0;font-size:.78rem">Primeira instalação? <a href="/labio-server.html" style="color:#1765ff;font-weight:700">Leia o tutorial do lAbio Server</a>.</p>
         </section>
         <details class="device-details" id="deviceInventoryDetails">
           <summary>Explorar inventário completo <small id="deviceInventoryHint">Abra para consultar status, hardware e score de cada dispositivo.</small></summary>
@@ -22191,37 +22191,36 @@ window.LABIO_VINA_MINIATURES = {
   if(document.getElementById("view-profile")?.classList.contains("active"))loadProfile();
 })();
 </script>
-<script id="labio-owned-servers-v1">
+<style id="labio-owned-servers-v2-style">
+#myServersList{grid-template-columns:minmax(0,1fr)} .lsv2-card{min-width:0}.lsv2-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}.lsv2-tabs button{font:inherit;font-size:.78rem;padding:8px 12px;border:1px solid #dce5f2;border-radius:7px;background:#fff;color:#17243d;cursor:pointer}.lsv2-tabs button[aria-pressed=true]{background:#1765ff;color:white;border-color:#1765ff}.lsv2-fields{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr);gap:9px;font-size:.83rem}.lsv2-fields dt{color:#52637c}.lsv2-fields dd{margin:0;overflow-wrap:anywhere}.lsv2-note{font-size:.78rem;color:#52637c;margin-top:14px}.lsv2-summary{font-weight:600;margin:0}.lsv2-card p{overflow-wrap:anywhere}
+</style><script id="labio-owned-servers-v2">
 (()=>{
-  const list=document.getElementById("myServersList");
-  if(!list)return;
-  const apiBase=["localhost","127.0.0.1"].includes(location.hostname)?`${location.protocol}//${location.hostname}:8001`:"https://api.labio.network";
-  const size=bytes=>{const n=Number(bytes)||0;return n?`${(n/1073741824).toLocaleString("pt-BR",{maximumFractionDigits:1})} GB`:"—"};
-  async function loadMyServers(){
-    const token=localStorage.getItem("labio_access_token");
-    if(!token){list.textContent="Entre na sua conta para ver os servidores vinculados.";return}
-    try{
-      const response=await fetch(`${apiBase}/v1/me/servers`,{cache:"no-store",headers:{Authorization:`Bearer ${token}`}});
-      if(!response.ok)throw new Error(`HTTP ${response.status}`);
-      const servers=await response.json();
-      list.replaceChildren();
-      if(!servers.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="Nenhum lAbio Server vinculado ainda. Execute labioctl register na máquina e autorize o código aqui.";list.append(empty);return}
-      for(const server of servers){
-        const card=document.createElement("article");card.className="my-server-card";
-        const name=document.createElement("strong");name.textContent=server.name||server.device_id||"Servidor";
-        const id=document.createElement("small");id.textContent=server.server_id;
-        const status=document.createElement("span");status.className=`my-server-status ${server.status==="online"?"online":""}`;status.textContent=server.status==="online"?"Online":"Offline";
-        const meta=document.createElement("div");meta.className="my-server-meta";
-        const hw=server.hardware||{};const policy=server.resource_policy||{};
-        for(const value of [`${policy.cpu_threads||hw.logical_cpus||0} threads`,`${size(policy.memory_bytes||hw.memory_bytes)} RAM`,server.organization_id||"Conta pessoal"]){const item=document.createElement("span");item.textContent=value;meta.append(item)}
-        card.append(name,id,status,meta);list.append(card);
-      }
-    }catch(_){list.textContent="Não foi possível carregar seus servidores agora. Tente novamente em instantes."}
-  }
-  window.LABIO_LOAD_MY_SERVERS=loadMyServers;
-  document.querySelector('[data-view="devices"]')?.addEventListener("click",loadMyServers);
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&document.getElementById("view-devices")?.classList.contains("active"))loadMyServers()});
-  if(document.getElementById("view-devices")?.classList.contains("active"))loadMyServers();
+ const list=document.getElementById('myServersList'); if(!list)return;
+ const apiBase=['localhost','127.0.0.1'].includes(location.hostname)?`${location.protocol}//${location.hostname}:8001`:'https://api.labio.network';
+ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
+ const val=x=>x===undefined||x===null||x===''?'Não informado':String(x);
+ const size=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0?`${(x/1073741824).toLocaleString('pt-BR',{maximumFractionDigits:2})} GiB`:'Não informado';
+ const token=()=>localStorage.getItem('labio_access_token'); let seq=0;
+ const labels={personal:'Pessoal',institutional:'Institucional',idle_only:'Quando ocioso',always:'Sempre',labio_network:'Rede LABIO',organization_only:'Instituição',labio_and_organization:'Rede e instituição'};
+ const label=x=>labels[x]||val(x);
+ function rows(parent,items){const dl=el('dl',undefined,'lsv2-fields');for(const [k,v] of items)dl.append(el('dt',k),el('dd',v));parent.append(dl)}
+ function card(s){const h=s.hardware||{},p=s.resource_policy||{};const c=el('article',undefined,'my-server-card lsv2-card');const title=el('strong',s.name||'Servidor');const status=el('span',s.status==='online'?'Online':'Offline','my-server-status '+(s.status==='online'?'online':''));c.append(title,status);
+ const nav=el('div',undefined,'lsv2-tabs'),body=el('div');c.append(nav,body);
+ const tabs=['Visão geral','Recursos','Análises','Armazenamento','Créditos','Configurações'];
+ function show(i){body.replaceChildren();Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ if(i===0)rows(body,[['Identificador',val(s.server_id)],['Versão',val(s.agent_version)],['Instituição',s.organization_id||'Conta pessoal'],['Último contato',s.last_seen&&Number.isFinite(Date.parse(s.last_seen))?new Date(s.last_seen).toLocaleString('pt-BR'):'Não informado'],['Sistema',val(h.os)+' / '+val(h.architecture)]]);
+ if(i===1){rows(body,[['Processador',val(h.cpu_model)],['Núcleos físicos',val(h.physical_cores)],['Threads detectadas',val(h.logical_cpus)],['RAM total',size(h.memory_bytes)],['Threads configuradas',val(p.cpu_threads)],['RAM configurada',size(p.memory_bytes)],['GPU autorizada',p.gpu_enabled===true?'Sim':p.gpu_enabled===false?'Não':'Não informado']]);for(const [name,items] of [['GPUs',h.gpus],['Aceleradores / NPUs',h.accelerators]]){body.append(el('h4',name));if(!Array.isArray(items)||!items.length)body.append(el('p','Nenhum dispositivo informado.'));else for(const g of items)body.append(el('p',[g.vendor,g.model,g.type,g.memory_bytes!==undefined?size(g.memory_bytes):''].filter(Boolean).join(' · ')||'Dispositivo sem descrição'));}body.append(el('p','Inventário reportado pelo agente; não representa utilização em tempo real.','lsv2-note'));}
+ if(i===2)body.append(el('p','O scheduler de servidores ainda não está habilitado em produção. A RC1 permite análises locais pelo terminal.'));
+ if(i===3){rows(body,[['Capacidade detectada',size(h.storage_total_bytes)],['Espaço livre reportado',size(h.storage_free_bytes)],['Limite configurado',size(p.storage_bytes)]]);body.append(el('p','O armazenamento criptografado RC1 é local. Arquivos, quotas por projeto e retenção ainda não podem ser administrados pelo Workspace.','lsv2-note'));}
+ if(i===4)body.append(el('p','Remuneração específica de servidores ainda não habilitada. O saldo geral da conta permanece no painel de créditos existente.'));
+ if(i===5){rows(body,[['Modo',label(s.mode)],['Disponibilidade',label(s.availability)],['Política registrada',label(s.usage_policy)],['Política configurada',p.configured===true?'Sim':p.configured===false?'Não':'Não informado'],['Limite de análises simultâneas',val(p.max_concurrent_jobs)]]);body.append(el('p','O modo conectado não autoriza execução nem compartilhamento. Revogar invalida a credencial remota e mantém o registro histórico.','lsv2-note'));const revoke=el('button','Revogar conexão','mini');revoke.type='button';revoke.addEventListener('click',async()=>{const t=token();if(!t||!confirm('Revogar a conexão deste servidor? Será necessário parear novamente.'))return;revoke.disabled=true;try{const r=await fetch(apiBase+'/v1/me/servers/'+encodeURIComponent(s.server_id),{method:'DELETE',headers:{Authorization:'Bearer '+t},signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Não foi possível revogar (HTTP '+r.status+').');if(t===token())await load();}catch(e){if(t===token())body.append(el('p',e.message||'Falha na revogação.'));}finally{revoke.disabled=false;}});body.append(revoke);}
+ }
+ tabs.forEach((t,i)=>{const b=el('button',t);b.type='button';b.addEventListener('click',()=>show(i));nav.append(b)});show(0);return c;
+ }
+ async function load(){const n=++seq,t=token();list.replaceChildren(el('p',t?'Carregando servidores…':'Entre na sua conta para consultar servidores.'));if(!t)return;
+ try{const r=await fetch(apiBase+'/v1/me/servers',{cache:'no-store',headers:{Authorization:'Bearer '+t},signal:AbortSignal.timeout(15000)});if(n!==seq||t!==token())return;if(!r.ok)throw Error(r.status===401||r.status===403?'Sessão inválida. Entre novamente.':'Não foi possível consultar os servidores (HTTP '+r.status+').');const data=await r.json();if(n!==seq||t!==token())return;if(!Array.isArray(data))throw Error('Resposta inesperada da API.');list.replaceChildren();const summary=el('p',`${data.length} vinculados · ${data.filter(s=>s.status==='online').length} online`,'lsv2-summary');list.append(summary);if(!data.length)list.append(el('p','Nenhum servidor vinculado. Utilize um agente compatível com o pareamento seguro.'));else data.forEach(s=>list.append(card(s)));}catch(e){if(n===seq&&t===token())list.replaceChildren(el('p',e.message||'Falha na consulta.'));}}
+ const refresh=el('button','Atualizar servidores','mini');refresh.type='button';refresh.addEventListener('click',load);list.before(refresh);refresh.style.margin='0 22px 12px';
+ window.LABIO_LOAD_MY_SERVERS=load;document.querySelector('[data-view="devices"]')?.addEventListener('click',load);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&document.getElementById('view-devices')?.classList.contains('active'))load()});if(document.getElementById('view-devices')?.classList.contains('active'))load();
 })();
 </script>
 <script id="labio-community-directory-v1">

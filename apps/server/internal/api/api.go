@@ -2,13 +2,18 @@ package api
 
 import (
 	"context"
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/BioinformaticaUDESC/labio-server/internal/backend"
@@ -60,12 +65,13 @@ func (s Server) currentHardware() hardware.Info {
 
 func (s Server) Handler() http.Handler {
 	mux := http.NewServeMux()
+	var registrationMu sync.Mutex
 	if s.StorageObjects != nil {
 		mux.Handle("/v1/storage/objects/", s.StorageObjects)
 	}
 
 	mux.HandleFunc("GET /v1/capabilities", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, 200, map[string]any{"profile": s.Config.Profile, "local_compute": s.Config.ComputeEnabled(), "local_encrypted_storage": s.StorageObjects != nil, "shared_storage": false, "remote_execution": false, "heartbeat": false})
+		writeJSON(w, 200, map[string]any{"profile": s.Config.Profile, "local_compute": s.Config.ComputeEnabled(), "local_encrypted_storage": s.StorageObjects != nil, "shared_storage": false, "remote_execution": false, "heartbeat": s.Config.NetworkEnabled})
 	})
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "service": "labio-server", "version": s.Version, "time": time.Now().UTC().Format(time.RFC3339)})
@@ -521,6 +527,7 @@ func (s Server) Handler() http.Handler {
 			return
 		}
 		_ = state.ClearRegistration(s.Config.DataDir)
+		_ = os.Remove(filepath.Join(s.Config.DataDir, "pairing.secret"))
 		writeJSON(w, 200, map[string]any{"status": "unregistered", "credentials_cleared": true})
 	})
 
@@ -553,14 +560,27 @@ func (s Server) Handler() http.Handler {
 			writeJSON(w, 500, map[string]string{"error": err.Error()})
 			return
 		}
-		pol, _ := resources.Load(s.Config.DataDir)
+		if _, err := identity.LoadCredentials(s.Config.DataDir); err == nil {
+			writeJSON(w, 409, map[string]string{"error": "already registered; revoke and reset first"})
+			return
+		} else if !errors.Is(err, os.ErrNotExist) {
+			writeJSON(w, 500, map[string]string{"error": "cannot read registration credentials"})
+			return
+		}
+		pol := resources.Policy{}
+		proof, err := state.NewSecret()
+		if err != nil {
+			writeJSON(w, 500, map[string]string{"error": "cannot generate pairing proof"})
+			return
+		}
+		digest := sha256.Sum256([]byte(proof))
 		m, err := tools.Load(s.Config.ToolsManifest)
 		if err != nil {
 			writeJSON(w, 500, map[string]string{"error": err.Error()})
 			return
 		}
 		resp, err := backend.New(s.Config.APIBaseURL).RegisterStart(backend.RegisterStartRequest{
-			DeviceID: dev.DeviceID, AgentVersion: s.Version, Hardware: s.currentHardware(), ResourcePolicy: pol, Tools: m.Tools, Runtimes: lruntime.Detect(),
+			DeviceID: dev.DeviceID, AgentVersion: s.Version, ProofHash: hex.EncodeToString(digest[:]), Hardware: s.currentHardware(), ResourcePolicy: pol, Tools: m.Tools, Runtimes: lruntime.Detect(),
 		})
 		if err != nil {
 			var he *backend.HTTPError
@@ -578,6 +598,10 @@ func (s Server) Handler() http.Handler {
 			resp.VerificationURI = s.Config.RegisterURL
 		}
 		reg := state.Registration{DeviceID: dev.DeviceID, PairingCode: resp.PairingCode, VerificationURI: resp.VerificationURI, ExpiresAt: time.Now().UTC().Add(time.Duration(resp.ExpiresIn) * time.Second), PollInterval: resp.PollInterval, Status: "pending"}
+		if err := state.AtomicWrite(filepath.Join(s.Config.DataDir, "pairing.secret"), []byte(proof+"\n"), 0600); err != nil {
+			writeJSON(w, 500, map[string]string{"error": "cannot save pairing proof"})
+			return
+		}
 		if err := state.SaveRegistration(s.Config.DataDir, reg); err != nil {
 			writeJSON(w, 500, map[string]string{"error": err.Error()})
 			return
@@ -597,7 +621,12 @@ func (s Server) Handler() http.Handler {
 			writeJSON(w, 410, reg)
 			return
 		}
-		resp, err := backend.New(s.Config.APIBaseURL).RegisterStatus(reg.DeviceID, reg.PairingCode)
+		proof, err := state.ReadSecret(s.Config.DataDir, "pairing.secret")
+		if err != nil {
+			writeJSON(w, 409, map[string]string{"error": "pairing proof absent; start a new pairing"})
+			return
+		}
+		resp, err := backend.New(s.Config.APIBaseURL).RegisterStatus(reg.DeviceID, reg.PairingCode, proof)
 		if err != nil {
 			writeJSON(w, 502, map[string]string{"error": err.Error()})
 			return
@@ -619,11 +648,28 @@ func (s Server) Handler() http.Handler {
 		// Owner authorization remains independently controlled.
 		reg.Status = "authorized"
 		_ = state.SaveRegistration(s.Config.DataDir, reg)
+		_ = os.Remove(filepath.Join(s.Config.DataDir, "pairing.secret"))
 		writeJSON(w, 200, map[string]any{"status": "authorized", "server_id": resp.ServerID, "mode": resp.Mode, "organization_id": resp.OrganizationID, "central_resource_policy": resp.ResourcePolicy})
 	})
 
 	return requestLog(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodGet && (r.URL.Path == "/v1/registration" || strings.HasPrefix(r.URL.Path, "/v1/registration/")) {
+		if s.Config.NetworkEnabled && r.URL.Path != "/v1/capabilities" && !strings.HasPrefix(r.URL.Path, "/v1/storage/objects/") {
+			secret, err := state.ReadSecret(s.Config.DataDir, "admin.secret")
+			if err != nil || subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte("Bearer "+secret)) != 1 {
+				writeJSON(w, 401, map[string]string{"error": "local administration authorization required"})
+				return
+			}
+		}
+		if r.URL.Path == "/v1/registration" || strings.HasPrefix(r.URL.Path, "/v1/registration/") {
+			registrationMu.Lock()
+			defer registrationMu.Unlock()
+			w.Header().Set("Cache-Control", "no-store")
+		}
+		if s.Config.NetworkEnabled && r.URL.Path == "/v1/resources" && r.Method == http.MethodPut {
+			writeJSON(w, 403, map[string]string{"error": "inventory-only pilot: resource sharing disabled"})
+			return
+		}
+		if !s.Config.NetworkEnabled && r.Method != http.MethodGet && (r.URL.Path == "/v1/registration" || strings.HasPrefix(r.URL.Path, "/v1/registration/")) {
 			writeJSON(w, 403, map[string]string{"error": "registration disabled in experimental build"})
 			return
 		}

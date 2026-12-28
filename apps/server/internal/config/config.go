@@ -10,6 +10,7 @@ import (
 )
 
 type Config struct {
+	NetworkEnabled              bool     `json:"network_enabled"`
 	Profile                     string   `json:"profile"`
 	LocalCompute                bool     `json:"local_compute_enabled"`
 	ServerName                  string   `json:"server_name"`
@@ -103,6 +104,17 @@ func Save(path string, c Config) error {
 }
 
 func (c Config) ValidateProfile() error {
+	if c.NetworkEnabled {
+		if c.APIBaseURL != "https://api.labio.network" {
+			return errors.New("network mode requires official HTTPS backend")
+		}
+		if c.Profile == "paused" {
+			return errors.New("network mode incompatible with paused profile")
+		}
+		if c.LocalCompute || c.AcceptPersonal || c.PersonalCredits {
+			return errors.New("connected pilot requires compute and credits disabled")
+		}
+	}
 	switch c.Profile {
 	case "paused", "compute", "storage", "full":
 	default:

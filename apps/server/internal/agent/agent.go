@@ -82,6 +82,10 @@ func (a Agent) heartbeatOnce() {
 		return
 	}
 
+	if a.Config.NetworkEnabled {
+		pol = resources.Policy{}
+	}
+
 	req := backend.HeartbeatRequest{
 		ServerID: cred.ServerID, DeviceID: dev.DeviceID, AgentVersion: a.Version,
 		Status: "online", Hardware: hw, ResourcePolicy: pol,

@@ -40,7 +40,7 @@ func SaveRegistration(dataDir string, r Registration) error {
 		return err
 	}
 	b = append(b, '\n')
-	return os.WriteFile(path(dataDir), b, 0o640)
+	return AtomicWrite(path(dataDir), b, 0o600)
 }
 
 func ClearRegistration(dataDir string) error {

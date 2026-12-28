@@ -31,10 +31,11 @@ func (e *HTTPError) Error() string {
 }
 
 func New(baseURL string) *Client {
-	return &Client{BaseURL: strings.TrimRight(baseURL, "/"), HTTP: &http.Client{Timeout: 15 * time.Second}}
+	return &Client{BaseURL: strings.TrimRight(baseURL, "/"), HTTP: &http.Client{Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 }
 
 type RegisterStartRequest struct {
+	ProofHash      string            `json:"proof_hash"`
 	DeviceID       string            `json:"device_id"`
 	AgentVersion   string            `json:"agent_version"`
 	Hardware       hardware.Info     `json:"hardware"`
@@ -90,12 +91,16 @@ func (c *Client) RegisterStart(req RegisterStartRequest) (RegisterStartResponse,
 	return out, err
 }
 
-func (c *Client) RegisterStatus(deviceID, pairingCode string) (RegisterStatusResponse, error) {
+func (c *Client) RegisterStatus(deviceID, pairingCode string, proof ...string) (RegisterStatusResponse, error) {
 	q := url.Values{}
 	q.Set("device_id", deviceID)
 	q.Set("pairing_code", pairingCode)
 	var out RegisterStatusResponse
-	err := c.doJSON(http.MethodGet, "/v1/servers/register/status?"+q.Encode(), "", nil, &out)
+	token := ""
+	if len(proof) == 1 {
+		token = proof[0]
+	}
+	err := c.doJSON(http.MethodGet, "/v1/servers/register/status?"+q.Encode(), token, nil, &out)
 	return out, err
 }
 
@@ -134,7 +139,7 @@ func (c *Client) doJSON(method, path, token string, payload any, out any) error 
 	if err != nil {
 		return err
 	}
-	if resp.StatusCode >= 400 {
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return &HTTPError{StatusCode: resp.StatusCode, Body: strings.TrimSpace(string(b))}
 	}
 	if out != nil && len(b) > 0 {

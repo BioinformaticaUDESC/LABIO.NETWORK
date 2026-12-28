@@ -18,6 +18,7 @@ import (
 	"github.com/BioinformaticaUDESC/labio-server/internal/config"
 	"github.com/BioinformaticaUDESC/labio-server/internal/hardware"
 	"github.com/BioinformaticaUDESC/labio-server/internal/resources"
+	"github.com/BioinformaticaUDESC/labio-server/internal/state"
 	lstorage "github.com/BioinformaticaUDESC/labio-server/internal/storage"
 	"github.com/BioinformaticaUDESC/labio-server/internal/tools"
 )
@@ -836,7 +837,18 @@ func requestJSONWithTimeout(method, url string, payload any, timeout time.Durati
 	if payload != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
-	client := http.Client{Timeout: timeout}
+	cfg := mustConfig()
+	if cfg.NetworkEnabled {
+		secret, err := state.ReadSecret(cfg.DataDir, "admin.secret")
+		if err != nil {
+			return nil, err
+		}
+		if !strings.HasPrefix(url, "http://"+cfg.ListenAddress+"/") {
+			return nil, errors.New("refusing nonlocal administrative request")
+		}
+		req.Header.Set("Authorization", "Bearer "+secret)
+	}
+	client := http.Client{Timeout: timeout, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	resp, err := client.Do(req)
 	if err != nil {
 		return nil, err
