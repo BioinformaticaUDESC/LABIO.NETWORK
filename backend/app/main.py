@@ -2,7 +2,7 @@ import os
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Depends, Header, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from typing import Any, Dict, Optional
@@ -94,17 +94,20 @@ def close_database_pool():
     DB_POOL.close()
 
 
-WORKSPACE_HTML = os.getenv(
-    "WORKSPACE_HTML",
-    "/home/juan/LABIO_NETWORK_SITE/workspace.html"
-).strip()
+_workspace_candidates = [
+    os.getenv("WORKSPACE_HTML", "").strip(),
+    "/app/workspace.html",
+    "/app/public/workspace.html",
+    "/home/juan/LABIO_NETWORK_SITE/workspace.html",
+]
+WORKSPACE_HTML = next((path for path in _workspace_candidates if path and os.path.isfile(path)), "")
 
-if WORKSPACE_HTML and os.path.isfile(WORKSPACE_HTML):
+if WORKSPACE_HTML:
     workspace_root = os.path.dirname(WORKSPACE_HTML)
     workspace_assets = os.path.join(workspace_root, "assets")
     if os.path.isdir(workspace_assets):
         app.mount(
-            "/assets",
+            "/workspace-assets",
             StaticFiles(directory=workspace_assets),
             name="workspace-assets",
         )
@@ -120,6 +123,10 @@ if WORKSPACE_HTML and os.path.isfile(WORKSPACE_HTML):
                 "Expires": "0",
             },
         )
+
+    @app.get("/workspace", include_in_schema=False)
+    def workspace_alias():
+        return RedirectResponse("/workspace.html", status_code=307)
 
 
 class JobCreate(BaseModel):
